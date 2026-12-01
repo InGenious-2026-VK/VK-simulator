@@ -799,9 +799,15 @@ paths:
   /presets:
     get:
       tags: [Simulation]
-      summary: Named example scenarios
+      summary: Named example scenarios (with a selection, the datasets' own scenarios)
       x-status: live
       security: []
+      parameters:
+        - name: selection_id
+          in: query
+          required: false
+          description: Sign-in required. Returns the selection's dataset scenarios, and built-in presets that fit its network (none for a standalone network).
+          schema: { type: string }
       responses:
         '200':
           description: Presets

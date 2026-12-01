@@ -5,6 +5,7 @@ from __future__ import annotations
 from typing import Optional
 
 from fastapi import APIRouter, Depends
+from pydantic import ValidationError
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -12,7 +13,7 @@ from .. import merge
 from ..access import audit
 from ..db import get_db
 from ..errors import ApiError, not_found
-from ..models import Scenario, SimulationResult
+from ..models import Preset, Scenario, SimulationResult
 from ..network import Network, load_network
 from ..orm import SimulationRun, User
 from ..presets import PRESETS
@@ -29,10 +30,15 @@ DISCLAIMER = (
 )
 
 
+STANDALONE_NOTE = (
+    "Network built only from the selected dataset(s); the platform's built-in baseline is not used."
+)
+
+
 def serialize_network(net: Network) -> dict:
     return {
         "meta": net.meta,
-        "disclaimer": DISCLAIMER,
+        "disclaimer": STANDALONE_NOTE if net.meta.get("standalone") else DISCLAIMER,
         "nodes": [
             {
                 "id": n.id,
@@ -97,20 +103,57 @@ def network(selection_id: Optional[str] = None, user: User | None = Depends(opti
     return serialize_network(net)
 
 
+def _uses(preset: Preset, net: Network) -> bool:
+    """True when every node / edge the preset disrupts exists in the network."""
+    for d in preset.scenario.disruptions:
+        if d.edge_id and not net.has_edge(d.edge_id):
+            return False
+        if d.node_id and not net.has_node(d.node_id):
+            return False
+    return True
+
+
+def dataset_presets(net: Network, ctx: dict) -> tuple[list[Preset], list[str]]:
+    """Scenarios shipped in the selected datasets' metadata that fit the network."""
+    out, warnings = [], []
+    for raw in ctx.get("scenarios", []):
+        try:
+            p = Preset(id=raw["id"], name=raw["name"], description=raw.get("description", ""),
+                       scenario=Scenario(**raw["scenario"]))
+        except (KeyError, TypeError, ValidationError):
+            warnings.append(f"Scenario {raw.get('id', '?')!r} is malformed and was skipped.")
+            continue
+        if _uses(p, net):
+            out.append(p)
+        else:
+            warnings.append(f"Scenario {p.name!r} refers to nodes or routes that are not in the network.")
+    return out, warnings
+
+
 @router.get("/presets")
-def presets() -> list[dict]:
-    return [p.model_dump() for p in PRESETS]
+def presets(selection_id: Optional[str] = None, user: User | None = Depends(optional_user),
+            db: Session = Depends(get_db)) -> list[dict]:
+    """Example scenarios. With a selection: the datasets' own scenarios plus any
+    built-in ones whose nodes and routes exist in that selection's network."""
+    if not selection_id:
+        return [p.model_dump() for p in PRESETS]
+    net, ctx = _selection_network(db, user, selection_id)
+    own, _ = dataset_presets(net, ctx)
+    builtin = [] if ctx["standalone"] else [p for p in PRESETS if _uses(p, net)]
+    return [p.model_dump() for p in own + builtin]
 
 
 @router.get("/simulation/context")
 def simulation_context(selection_id: str, user: User = Depends(current_user),
                        db: Session = Depends(get_db)) -> dict:
     net, ctx = _selection_network(db, user, selection_id)
+    _, scenario_warnings = dataset_presets(net, ctx)
     return {
         "selection_id": selection_id,
+        "standalone": ctx["standalone"],
         "inputs": ctx["inputs"],
         "map_layers": ctx["map_layers"],
-        "warnings": ctx["warnings"],
+        "warnings": ctx["warnings"] + scenario_warnings,
         "unavailable": ctx["unavailable"],
         "network_size": {"nodes": len(net.nodes), "edges": len(net.edges),
                          "total_demand_tpd": round(net.total_demand_tpd, 1)},

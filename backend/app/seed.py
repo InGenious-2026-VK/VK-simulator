@@ -16,6 +16,8 @@ from datetime import datetime, timedelta, timezone
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
+from pathlib import Path
+
 from .config import settings
 from .datasets import apply_meta, ingest_version, storage_root, version_dir
 from .network import load_network
@@ -240,6 +242,31 @@ def _create_dataset(db: Session, owner: User, visibility: str, group: Group | No
     return ds
 
 
+PACKAGES_DIR = Path(__file__).parent / "data"
+MILK_PACKAGE = PACKAGES_DIR / "ostergotland_milk"
+
+
+def load_package(db: Session, folder: Path, owner: User, visibility: str = "public") -> Dataset | None:
+    """Add a dataset package (metadata.json + its files) owned by `owner`.
+
+    Idempotent: does nothing when a dataset with the same title exists.
+    Returns the new dataset, or None when it was already there.
+    """
+    from .metadata import validate_metadata
+
+    meta = json.loads((folder / "metadata.json").read_text(encoding="utf-8"))
+    errors = validate_metadata(meta)
+    if errors:
+        raise ValueError(f"{folder}/metadata.json is invalid: {errors}")
+    if db.scalar(select(Dataset).where(Dataset.title == meta["title"], Dataset.removed_at.is_(None))):
+        return None
+    files = {f["name"]: (folder / f["name"]).read_text(encoding="utf-8") for f in meta["files"]}
+    ds = _create_dataset(db, owner, visibility, None, meta, files)
+    db.commit()
+    ingest_version(ds.id, 1)
+    return ds
+
+
 def seed(db: Session) -> None:
     admin = _user(db, settings.admin_email, "Platform Admin", settings.admin_password, role="admin")
     if not settings.seed_demo:
@@ -264,7 +291,10 @@ def seed(db: Session) -> None:
             db.add(GroupMember(group_id=g.id, user_id=u.id, role=role))
     db.commit()
 
-    if db.scalar(select(func.count()).select_from(Dataset)):
+    # The milk supply chain package is added even to databases seeded earlier.
+    load_package(db, MILK_PACKAGE, admin)
+
+    if db.scalar(select(func.count()).select_from(Dataset).where(Dataset.title != _milk_title())):
         return
     created = []
     for spec in _demo_datasets():
@@ -282,3 +312,7 @@ def purge_removed(db: Session, retention_days: int = 30) -> None:
     for ds in db.scalars(select(Dataset).where(Dataset.removed_at.is_not(None),
                                                Dataset.removed_at < cutoff)):
         shutil.rmtree(storage_root() / ds.id, ignore_errors=True)
+
+
+def _milk_title() -> str:
+    return json.loads((MILK_PACKAGE / "metadata.json").read_text(encoding="utf-8"))["title"]

@@ -210,7 +210,8 @@ export function getGeometryUrl(url) {
 
 /** Network: the synthetic baseline, or merged with a selection. */
 export const getNetwork = (selectionId) => request(`/network${qs({ selection_id: selectionId })}`);
-export const getPresets = () => request('/presets');
+/** Example scenarios; with a selection, the datasets' own scenarios. */
+export const getPresets = (selectionId) => request(`/presets${qs({ selection_id: selectionId })}`);
 export const getSimulationContext = (selectionId) =>
   request(`/simulation/context${qs({ selection_id: selectionId })}`);
 export const listRuns = () => request('/simulations?page_size=10');

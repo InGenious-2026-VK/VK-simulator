@@ -8,7 +8,7 @@ from fastapi import APIRouter, Depends
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
-from .. import ingest
+from .. import ingest, merge
 from ..access import can_see, get_visible, group_ids
 from ..config import settings
 from ..db import get_db
@@ -141,12 +141,17 @@ def selection_summary(selection_id: str, user: User = Depends(current_user),
     summaries = [dataset_summary(ds, v) for ds, v in ok]
     times = [s["temporal"] for s in summaries if s.get("temporal")]
     bbox = ingest.union_bbox(s.get("bbox") for s in summaries)
-    readiness = {r: "baseline" for r in INPUT_ROLES}
-    for s in summaries:
-        r = s.get("simulation_role")
-        key = "population" if r == "demand" else r
-        if key in readiness and readiness[key] == "baseline":
-            readiness[key] = f"dataset:{s['id']}"
+    # Which simulator inputs each dataset feeds (a "network" dataset feeds several).
+    vrows = [(ds, ds.version_row(v)) for ds, v in ok]
+    standalone = any(((vr.meta.get("simulation") or {}).get("baseline") == "none") for _, vr in vrows if vr)
+    readiness = {r: "none" if standalone else "baseline" for r in INPUT_ROLES}
+    for ds, vr in vrows:
+        if vr is None:
+            continue
+        for r, _ in merge._parts(vr):
+            key = "population" if r == "demand" else r
+            if key in readiness and not readiness[key].startswith("dataset:"):
+                readiness[key] = f"dataset:{ds.id}"
     return {
         "selection_id": sel.id,
         "generated_at": now(),
@@ -166,4 +171,5 @@ def selection_summary(selection_id: str, user: User = Depends(current_user),
         "datasets": summaries,
         "cross_checks": _cross_checks(summaries),
         "simulation_readiness": readiness,
+        "simulation_standalone": standalone,
     }

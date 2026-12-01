@@ -33,17 +33,25 @@ function DatasetsChip({ selectionId, context }) {
   }
   const inputs = Object.entries(context?.inputs ?? {});
   const fromData = inputs.filter(([, v]) => v.source === 'dataset').length;
+  const standalone = !!context?.standalone;
   return (
     <div className="chip-wrap" ref={ref}>
       <button type="button" className="select run-meta" onClick={() => setOpen((o) => !o)}>
         <span className="lbl">Datasets</span>
         <span>
-          {context?.map_layers?.length ?? 0} layers · {fromData}/{inputs.length} inputs
+          {standalone
+            ? `Dataset network only · ${fromData}/${inputs.length} inputs`
+            : `${context?.map_layers?.length ?? 0} layers · ${fromData}/${inputs.length} inputs`}
         </span>
       </button>
       {open && (
         <div className="menu datasets-menu">
           <strong>Simulation inputs</strong>
+          {standalone && (
+            <p className="muted small">
+              The network is built only from the selected datasets. The built-in baseline is not used.
+            </p>
+          )}
           <ul>
             {inputs.map(([role, v]) => (
               <li key={role}>
@@ -52,8 +60,12 @@ function DatasetsChip({ selectionId, context }) {
                   {ROLE_LABELS[role] ?? role}
                   <span className="muted small">
                     {v.source === 'dataset'
-                      ? `${v.title} · ${v.nodes_replaced + v.edges_replaced} replaced, ${v.nodes_added + v.edges_added} added`
-                      : 'synthetic baseline'}
+                      ? standalone
+                        ? `${v.title} · ${v.nodes_added} nodes, ${v.edges_added} routes`
+                        : `${v.title} · ${v.nodes_replaced + v.edges_replaced} replaced, ${v.nodes_added + v.edges_added} added`
+                      : v.source === 'none'
+                        ? 'not provided'
+                        : 'synthetic baseline'}
                   </span>
                 </span>
               </li>

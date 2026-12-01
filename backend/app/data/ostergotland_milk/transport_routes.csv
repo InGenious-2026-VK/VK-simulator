@@ -1,0 +1,267 @@
+route_id,source,target,mode,road,route_type,capacity_tpd,distance_km
+c-f-001,f-001,arla-lkp-dairy,road,Milk collection,collection,1.749,18.1
+c-f-002,f-002,arla-lkp-dairy,road,Milk collection,collection,4.2,24.8
+c-f-003,f-003,arla-lkp-dairy,road,Milk collection,collection,2.647,19.6
+c-f-004,f-004,arla-lkp-dairy,road,Milk collection,collection,5.1,21.3
+c-f-005,f-005,arla-lkp-dairy,road,Milk collection,collection,7.011,15.5
+c-f-006,f-006,arla-lkp-dairy,road,Milk collection,collection,10.683,13.5
+c-f-007,f-007,arla-lkp-dairy,road,Milk collection,collection,7.271,12.4
+c-f-008,f-008,arla-lkp-dairy,road,Milk collection,collection,2.121,18.4
+c-f-009,f-009,arla-lkp-dairy,road,Milk collection,collection,2.795,23.3
+c-f-010,f-010,arla-lkp-dairy,road,Milk collection,collection,7.395,8.0
+c-f-011,f-011,arla-lkp-dairy,road,Milk collection,collection,2.603,10.1
+c-f-012,f-012,arla-lkp-dairy,road,Milk collection,collection,4.171,15.3
+c-f-013,f-013,arla-lkp-dairy,road,Milk collection,collection,2.865,10.5
+c-f-014,f-014,arla-lkp-dairy,road,Milk collection,collection,2.782,11.6
+c-f-015,f-015,arla-lkp-dairy,road,Milk collection,collection,12.759,16.0
+c-f-016,f-016,arla-lkp-dairy,road,Milk collection,collection,4.46,22.1
+c-f-017,f-017,arla-lkp-dairy,road,Milk collection,collection,5.197,15.0
+c-f-018,f-018,arla-lkp-dairy,road,Milk collection,collection,3.72,12.9
+c-f-019,f-019,arla-lkp-dairy,road,Milk collection,collection,5.083,22.4
+c-f-020,f-020,arla-lkp-dairy,road,Milk collection,collection,1.875,20.1
+c-f-021,f-021,arla-lkp-dairy,road,Milk collection,collection,7.777,17.3
+c-f-022,f-022,arla-lkp-dairy,road,Milk collection,collection,3.585,19.7
+c-f-023,f-023,arla-lkp-dairy,road,Milk collection,collection,2.553,6.1
+c-f-024,f-024,arla-lkp-dairy,road,Milk collection,collection,8.255,18.6
+c-f-025,f-025,arla-lkp-dairy,road,Milk collection,collection,3.837,24.1
+c-f-026,f-026,arla-lkp-dairy,road,Milk collection,collection,2.703,7.8
+c-f-027,f-027,arla-lkp-dairy,road,Milk collection,collection,5.155,24.9
+c-f-028,f-028,arla-lkp-dairy,road,Milk collection,collection,3.894,20.7
+c-f-029,f-029,arla-lkp-dairy,road,Milk collection,collection,10.627,10.8
+c-f-030,f-030,arla-lkp-dairy,road,Milk collection,collection,3.593,13.6
+c-f-031,f-031,arla-lkp-dairy,road,Milk collection,collection,4.743,39.3
+c-f-032,f-032,arla-lkp-dairy,road,Milk collection,collection,5.505,33.9
+c-f-033,f-033,arla-lkp-dairy,road,Milk collection,collection,6.9,51.7
+c-f-034,f-034,arla-lkp-dairy,road,Milk collection,collection,3.163,46.4
+c-f-035,f-035,arla-lkp-dairy,road,Milk collection,collection,3.676,28.3
+c-f-036,f-036,arla-lkp-dairy,road,Milk collection,collection,6.101,48.5
+c-f-037,f-037,arla-lkp-dairy,road,Milk collection,collection,3.663,45.8
+c-f-038,f-038,arla-lkp-dairy,road,Milk collection,collection,3.392,50.5
+c-f-039,f-039,arla-lkp-dairy,road,Milk collection,collection,2.625,39.5
+c-f-040,f-040,arla-lkp-dairy,road,Milk collection,collection,4.306,27.8
+c-f-041,f-041,arla-lkp-dairy,road,Milk collection,collection,7.13,59.2
+c-f-042,f-042,arla-lkp-dairy,road,Milk collection,collection,6.337,57.7
+c-f-043,f-043,arla-lkp-dairy,road,Milk collection,collection,1.17,34.9
+c-f-044,f-044,arla-lkp-dairy,road,Milk collection,collection,3.726,22.8
+c-f-045,f-045,arla-lkp-dairy,road,Milk collection,collection,2.544,35.9
+c-f-046,f-046,arla-lkp-dairy,road,Milk collection,collection,3.219,36.2
+c-f-047,f-047,arla-lkp-dairy,road,Milk collection,collection,12.252,48.0
+c-f-048,f-048,arla-lkp-dairy,road,Milk collection,collection,2.013,35.7
+c-f-049,f-049,arla-lkp-dairy,road,Milk collection,collection,6.156,48.6
+c-f-050,f-050,arla-lkp-dairy,road,Milk collection,collection,2.4,25.4
+c-f-051,f-051,arla-lkp-dairy,road,Milk collection,collection,5.054,34.2
+c-f-052,f-052,arla-lkp-dairy,road,Milk collection,collection,9.575,45.6
+c-f-053,f-053,arla-lkp-dairy,road,Milk collection,collection,5.354,30.3
+c-f-054,f-054,arla-lkp-dairy,road,Milk collection,collection,2.266,41.4
+c-f-055,f-055,arla-lkp-dairy,road,Milk collection,collection,4.295,39.8
+c-f-056,f-056,arla-lkp-dairy,road,Milk collection,collection,3.195,40.2
+c-f-057,f-057,arla-lkp-dairy,road,Milk collection,collection,8.022,42.1
+c-f-058,f-058,arla-lkp-dairy,road,Milk collection,collection,2.241,39.1
+c-f-059,f-059,arla-lkp-dairy,road,Milk collection,collection,2.268,57.5
+c-f-060,f-060,arla-lkp-dairy,road,Milk collection,collection,1.653,56.3
+c-f-061,f-061,arla-lkp-dairy,road,Milk collection,collection,3.309,52.4
+c-f-062,f-062,arla-lkp-dairy,road,Milk collection,collection,3.459,46.6
+c-f-063,f-063,arla-lkp-dairy,road,Milk collection,collection,10.034,39.4
+c-f-064,f-064,arla-lkp-dairy,road,Milk collection,collection,6.108,36.5
+c-f-065,f-065,arla-lkp-dairy,road,Milk collection,collection,4.536,53.5
+c-f-066,f-066,arla-lkp-dairy,road,Milk collection,collection,2.881,60.4
+c-f-067,f-067,arla-lkp-dairy,road,Milk collection,collection,4.308,37.8
+c-f-068,f-068,arla-lkp-dairy,road,Milk collection,collection,3.795,60.2
+c-f-069,f-069,arla-lkp-dairy,road,Milk collection,collection,5.517,41.7
+c-f-070,f-070,arla-lkp-dairy,road,Milk collection,collection,3.286,56.1
+c-f-071,f-071,arla-lkp-dairy,road,Milk collection,collection,1.587,74.6
+c-f-072,f-072,arla-lkp-dairy,road,Milk collection,collection,4.317,69.8
+c-f-073,f-073,arla-lkp-dairy,road,Milk collection,collection,5.586,76.8
+c-f-074,f-074,arla-lkp-dairy,road,Milk collection,collection,3.336,78.7
+c-f-075,f-075,arla-lkp-dairy,road,Milk collection,collection,3.332,62.8
+c-f-076,f-076,arla-lkp-dairy,road,Milk collection,collection,3.253,48.9
+c-f-077,f-077,arla-lkp-dairy,road,Milk collection,collection,2.64,72.8
+c-f-078,f-078,arla-lkp-dairy,road,Milk collection,collection,6.25,75.5
+c-f-079,f-079,arla-lkp-dairy,road,Milk collection,collection,3.516,56.3
+c-f-080,f-080,arla-lkp-dairy,road,Milk collection,collection,4.277,63.3
+c-f-081,f-081,arla-lkp-dairy,road,Milk collection,collection,16.154,47.4
+c-f-082,f-082,arla-lkp-dairy,road,Milk collection,collection,11.822,55.5
+c-f-083,f-083,arla-lkp-dairy,road,Milk collection,collection,2.668,68.6
+c-f-084,f-084,arla-lkp-dairy,road,Milk collection,collection,11.27,53.8
+c-f-085,f-085,arla-lkp-dairy,road,Milk collection,collection,8.361,73.6
+c-f-086,f-086,arla-lkp-dairy,road,Milk collection,collection,1.93,73.8
+c-f-087,f-087,arla-lkp-dairy,road,Milk collection,collection,4.701,61.8
+c-f-088,f-088,arla-lkp-dairy,road,Milk collection,collection,4.065,76.1
+c-f-089,f-089,arla-lkp-dairy,road,Milk collection,collection,2.47,74.6
+c-f-090,f-090,arla-lkp-dairy,road,Milk collection,collection,2.321,68.7
+c-f-091,f-091,arla-lkp-dairy,road,Milk collection,collection,2.374,68.9
+c-f-092,f-092,arla-lkp-dairy,road,Milk collection,collection,8.42,72.6
+c-f-093,f-093,arla-lkp-dairy,road,Milk collection,collection,4.78,78.2
+c-f-094,f-094,arla-lkp-dairy,road,Milk collection,collection,4.696,69.3
+c-f-095,f-095,arla-lkp-dairy,road,Milk collection,collection,1.02,77.2
+c-f-096,f-096,arla-lkp-dairy,road,Milk collection,collection,2.942,77.0
+c-f-097,f-097,arla-lkp-dairy,road,Milk collection,collection,3.174,84.4
+c-f-098,f-098,arla-lkp-dairy,road,Milk collection,collection,1.659,67.6
+c-f-099,f-099,arla-lkp-dairy,road,Milk collection,collection,6.664,64.3
+c-f-100,f-100,arla-lkp-dairy,road,Milk collection,collection,6.522,88.2
+c-f-101,f-101,arla-lkp-dairy,road,Milk collection,collection,8.233,72.6
+c-f-102,f-102,arla-lkp-dairy,road,Milk collection,collection,8.349,93.2
+c-f-103,f-103,arla-lkp-dairy,road,Milk collection,collection,6.377,79.5
+c-f-104,f-104,arla-lkp-dairy,road,Milk collection,collection,7.401,77.2
+c-f-105,f-105,arla-lkp-dairy,road,Milk collection,collection,2.211,74.2
+c-f-106,f-106,arla-lkp-dairy,road,Milk collection,collection,12.812,88.2
+c-f-107,f-107,arla-lkp-dairy,road,Milk collection,collection,2.613,77.2
+c-f-108,f-108,arla-lkp-dairy,road,Milk collection,collection,3.785,91.4
+c-f-109,f-109,arla-lkp-dairy,road,Milk collection,collection,5.213,99.9
+c-f-110,f-110,arla-lkp-dairy,road,Milk collection,collection,4.137,78.4
+c-f-111,f-111,arla-lkp-dairy,road,Milk collection,collection,4.643,98.6
+c-f-112,f-112,arla-lkp-dairy,road,Milk collection,collection,1.44,92.2
+c-f-113,f-113,arla-lkp-dairy,road,Milk collection,collection,2.686,96.3
+c-f-114,f-114,arla-lkp-dairy,road,Milk collection,collection,4.794,88.2
+c-f-115,f-115,arla-lkp-dairy,road,Milk collection,collection,4.321,83.0
+c-f-116,f-116,arla-lkp-dairy,road,Milk collection,collection,3.78,77.8
+c-f-117,f-117,arla-lkp-dairy,road,Milk collection,collection,3.867,91.8
+c-f-118,f-118,arla-lkp-dairy,road,Milk collection,collection,1.924,95.7
+c-f-119,f-119,arla-lkp-dairy,road,Milk collection,collection,4.92,40.2
+c-f-120,f-120,arla-lkp-dairy,road,Milk collection,collection,2.99,39.5
+c-f-121,f-121,arla-lkp-dairy,road,Milk collection,collection,2.07,37.7
+c-f-122,f-122,arla-lkp-dairy,road,Milk collection,collection,3.986,27.5
+c-f-123,f-123,arla-lkp-dairy,road,Milk collection,collection,6.592,49.3
+c-f-124,f-124,arla-lkp-dairy,road,Milk collection,collection,4.785,30.8
+c-f-125,f-125,arla-lkp-dairy,road,Milk collection,collection,9.852,58.7
+c-f-126,f-126,arla-lkp-dairy,road,Milk collection,collection,2.274,60.3
+c-f-127,f-127,arla-lkp-dairy,road,Milk collection,collection,5.393,27.9
+c-f-128,f-128,arla-lkp-dairy,road,Milk collection,collection,9.556,50.0
+c-f-129,f-129,arla-lkp-dairy,road,Milk collection,collection,6.957,26.9
+c-f-130,f-130,arla-lkp-dairy,road,Milk collection,collection,3.19,36.4
+c-f-131,f-131,arla-lkp-dairy,road,Milk collection,collection,2.733,48.7
+c-f-132,f-132,arla-lkp-dairy,road,Milk collection,collection,4.458,48.0
+c-f-133,f-133,arla-lkp-dairy,road,Milk collection,collection,7.572,56.4
+c-f-134,f-134,arla-lkp-dairy,road,Milk collection,collection,1.734,54.6
+c-f-135,f-135,arla-lkp-dairy,road,Milk collection,collection,12.332,64.6
+c-f-136,f-136,arla-lkp-dairy,road,Milk collection,collection,8.49,60.1
+c-f-137,f-137,arla-lkp-dairy,road,Milk collection,collection,1.99,51.6
+c-f-138,f-138,arla-lkp-dairy,road,Milk collection,collection,4.838,47.9
+c-f-139,f-139,arla-lkp-dairy,road,Milk collection,collection,9.261,64.5
+c-f-140,f-140,arla-lkp-dairy,road,Milk collection,collection,19.287,56.8
+c-f-141,f-141,arla-lkp-dairy,road,Milk collection,collection,4.089,39.4
+c-f-142,f-142,arla-lkp-dairy,road,Milk collection,collection,2.01,42.8
+c-f-143,f-143,arla-lkp-dairy,road,Milk collection,collection,3.266,52.7
+c-f-144,f-144,arla-lkp-dairy,road,Milk collection,collection,5.358,39.0
+c-f-145,f-145,arla-lkp-dairy,road,Milk collection,collection,2.61,52.2
+c-f-146,f-146,arla-lkp-dairy,road,Milk collection,collection,1.187,41.3
+c-f-147,f-147,arla-lkp-dairy,road,Milk collection,collection,3.931,47.7
+c-f-148,f-148,arla-lkp-dairy,road,Milk collection,collection,2.091,52.3
+c-f-149,f-149,arla-lkp-dairy,road,Milk collection,collection,1.897,44.3
+c-f-150,f-150,arla-lkp-dairy,road,Milk collection,collection,4.319,53.5
+c-f-151,f-151,arla-lkp-dairy,road,Milk collection,collection,3.402,57.2
+c-f-152,f-152,arla-lkp-dairy,road,Milk collection,collection,3.181,63.3
+c-f-153,f-153,arla-lkp-dairy,road,Milk collection,collection,4.911,60.9
+c-f-154,f-154,arla-lkp-dairy,road,Milk collection,collection,9.421,63.0
+c-f-155,f-155,arla-lkp-dairy,road,Milk collection,collection,2.954,48.9
+c-f-156,f-156,arla-lkp-dairy,road,Milk collection,collection,5.338,61.0
+c-f-157,f-157,arla-lkp-dairy,road,Milk collection,collection,4.474,65.8
+c-f-158,f-158,arla-lkp-dairy,road,Milk collection,collection,5.887,61.3
+c-f-159,f-159,arla-lkp-dairy,road,Milk collection,collection,4.319,58.9
+c-f-160,f-160,arla-lkp-dairy,road,Milk collection,collection,4.998,54.3
+c-f-161,f-161,arla-lkp-dairy,road,Milk collection,collection,3.649,53.8
+c-f-162,f-162,arla-lkp-dairy,road,Milk collection,collection,5.985,39.8
+c-f-163,f-163,arla-lkp-dairy,road,Milk collection,collection,2.74,54.7
+c-f-164,f-164,arla-lkp-dairy,road,Milk collection,collection,16.008,59.6
+c-f-165,f-165,arla-lkp-dairy,road,Milk collection,collection,3.684,56.9
+c-f-166,f-166,arla-lkp-dairy,road,Milk collection,collection,6.173,52.5
+c-f-167,f-167,arla-lkp-dairy,road,Milk collection,collection,5.235,44.4
+c-f-168,f-168,arla-lkp-dairy,road,Milk collection,collection,6.123,58.7
+c-f-169,f-169,arla-lkp-dairy,road,Milk collection,collection,6.807,33.0
+c-f-170,f-170,arla-lkp-dairy,road,Milk collection,collection,1.17,44.5
+c-f-171,f-171,arla-lkp-dairy,road,Milk collection,collection,4.35,49.2
+c-f-172,f-172,arla-lkp-dairy,road,Milk collection,collection,1.17,29.4
+c-f-173,f-173,arla-lkp-dairy,road,Milk collection,collection,1.376,76.2
+c-f-174,f-174,arla-lkp-dairy,road,Milk collection,collection,3.681,71.3
+c-f-175,f-175,arla-lkp-dairy,road,Milk collection,collection,4.857,76.6
+c-f-176,f-176,arla-lkp-dairy,road,Milk collection,collection,2.335,84.9
+r-dairy-tlkp,arla-lkp-dairy,t-lkp,road,Tornby local road,primary,90,1.6
+r-dairy-tnkp-e4,arla-lkp-dairy,t-nkp,road,E4 Linköping–Norrköping,primary,60,43.5
+r-dairy-tmot-rv36,arla-lkp-dairy,t-mot,road,Rv 36 Linköping–Motala,primary,35,45.5
+r-dairy-tmjo-e4,arla-lkp-dairy,t-mjo,road,E4 Linköping–Mjölby,primary,30,39.0
+r-tnkp-tlkp-e4,t-nkp,t-lkp,road,E4 Norrköping–Linköping,backup,30,43.9
+r-tlkp-tnkp-e4,t-lkp,t-nkp,road,E4 Linköping–Norrköping,backup,30,43.9
+r-tlkp-tmjo-e4,t-lkp,t-mjo,road,E4 Linköping–Mjölby,backup,15,39.0
+r-tmjo-tmot-rv50,t-mjo,t-mot,road,Rv 50 Mjölby–Motala,backup,15,30.2
+r-tmot-tmjo-rv50,t-mot,t-mjo,road,Rv 50 Motala–Mjölby,backup,15,30.2
+r-jkp-tmjo-e4,ext-arla-jkp,t-mjo,road,E4 Jönköping–Mjölby,import,40,105.8
+r-sthlm-tnkp-e4,ext-arla-sthlm,t-nkp,road,E4 Stockholm–Norrköping,import,40,166.1
+d-s-0509-01,t-mjo,s-0509-01,road,E4,store delivery,1.357,40.5
+d-s-0509-02,t-mjo,s-0509-02,road,E4,store delivery,0.556,40.8
+d-s-0512-01,t-lkp,s-0512-01,road,Rv 34 / Rv 32,store delivery,0.974,88.8
+d-s-0512-02,t-lkp,s-0512-02,road,Rv 34 / Rv 32,store delivery,0.363,87.9
+d-s-0513-01,t-lkp,s-0513-01,road,Rv 34,store delivery,2.816,61.6
+d-s-0513-02,t-lkp,s-0513-02,road,Rv 34,store delivery,0.798,59.1
+d-s-0560-01,t-mjo,s-0560-01,road,Rv 32,store delivery,1.516,19.9
+d-s-0560-02,t-mjo,s-0560-02,road,Rv 32,store delivery,0.47,21.4
+d-s-0561-01,t-lkp,s-0561-01,road,Rv 35,store delivery,1.713,38.1
+d-s-0561-02,t-lkp,s-0561-02,road,Rv 35,store delivery,1.799,39.7
+d-s-0561-03,t-lkp,s-0561-03,road,Rv 35,store delivery,0.678,38.1
+d-s-0562-01,t-nkp,s-0562-01,road,Rv 51,store delivery,3.143,30.6
+d-s-0562-02,t-nkp,s-0562-02,road,Rv 51,store delivery,2.913,29.5
+d-s-0562-03,t-nkp,s-0562-03,road,Rv 51,store delivery,0.977,30.8
+d-s-0562-04,t-nkp,s-0562-04,road,Rv 51,store delivery,0.987,29.3
+d-s-0563-01,t-nkp,s-0563-01,road,E22,store delivery,2.047,66.5
+d-s-0563-02,t-nkp,s-0563-02,road,E22,store delivery,0.734,66.7
+d-s-0580-01,t-lkp,s-0580-01,road,City distribution,store delivery,7.108,8.8
+d-s-0580-02,t-lkp,s-0580-02,road,City distribution,store delivery,5.781,8.1
+d-s-0580-03,t-lkp,s-0580-03,road,City distribution,store delivery,6.201,3.7
+d-s-0580-04,t-lkp,s-0580-04,road,City distribution,store delivery,3.033,4.2
+d-s-0580-05,t-lkp,s-0580-05,road,City distribution,store delivery,3.071,8.7
+d-s-0580-06,t-lkp,s-0580-06,road,City distribution,store delivery,3.624,5.4
+d-s-0580-07,t-lkp,s-0580-07,road,City distribution,store delivery,3.473,5.7
+d-s-0580-08,t-lkp,s-0580-08,road,City distribution,store delivery,2.78,3.7
+d-s-0580-09,t-lkp,s-0580-09,road,City distribution,store delivery,2.991,7.2
+d-s-0580-10,t-lkp,s-0580-10,road,City distribution,store delivery,2.853,7.5
+d-s-0580-11,t-lkp,s-0580-11,road,City distribution,store delivery,2.949,6.4
+d-s-0580-12,t-lkp,s-0580-12,road,City distribution,store delivery,3.471,2.1
+d-s-0580-13,t-lkp,s-0580-13,road,City distribution,store delivery,1.232,1.4
+d-s-0580-14,t-lkp,s-0580-14,road,City distribution,store delivery,1.239,8.9
+d-s-0580-15,t-lkp,s-0580-15,road,City distribution,store delivery,1.103,4.3
+d-s-0580-16,t-lkp,s-0580-16,road,City distribution,store delivery,0.959,2.5
+d-s-0580-17,t-lkp,s-0580-17,road,City distribution,store delivery,1.125,7.2
+d-s-0580-18,t-lkp,s-0580-18,road,City distribution,store delivery,1.093,3.0
+d-s-0580-19,t-lkp,s-0580-19,road,City distribution,store delivery,1.127,2.2
+d-s-0580-20,t-lkp,s-0580-20,road,City distribution,store delivery,1.02,6.7
+d-s-0580-21,t-lkp,s-0580-21,road,City distribution,store delivery,0.962,2.5
+d-s-0580-22,t-lkp,s-0580-22,road,City distribution,store delivery,1.062,8.0
+d-s-0580-23,t-lkp,s-0580-23,road,City distribution,store delivery,0.963,6.5
+d-s-0580-24,t-lkp,s-0580-24,road,City distribution,store delivery,1.251,6.4
+d-s-0581-01,t-nkp,s-0581-01,road,City distribution,store delivery,6.456,6.0
+d-s-0581-02,t-nkp,s-0581-02,road,City distribution,store delivery,5.915,2.5
+d-s-0581-03,t-nkp,s-0581-03,road,City distribution,store delivery,5.963,2.3
+d-s-0581-04,t-nkp,s-0581-04,road,City distribution,store delivery,2.691,1.0
+d-s-0581-05,t-nkp,s-0581-05,road,City distribution,store delivery,3.29,4.7
+d-s-0581-06,t-nkp,s-0581-06,road,City distribution,store delivery,2.904,5.0
+d-s-0581-07,t-nkp,s-0581-07,road,City distribution,store delivery,3.297,2.7
+d-s-0581-08,t-nkp,s-0581-08,road,City distribution,store delivery,2.742,8.1
+d-s-0581-09,t-nkp,s-0581-09,road,City distribution,store delivery,3.25,3.0
+d-s-0581-10,t-nkp,s-0581-10,road,City distribution,store delivery,3.063,4.7
+d-s-0581-11,t-nkp,s-0581-11,road,City distribution,store delivery,2.853,4.2
+d-s-0581-12,t-nkp,s-0581-12,road,City distribution,store delivery,1.08,2.0
+d-s-0581-13,t-nkp,s-0581-13,road,City distribution,store delivery,1.079,2.0
+d-s-0581-14,t-nkp,s-0581-14,road,City distribution,store delivery,0.858,6.6
+d-s-0581-15,t-nkp,s-0581-15,road,City distribution,store delivery,0.945,9.6
+d-s-0581-16,t-nkp,s-0581-16,road,City distribution,store delivery,1.071,4.6
+d-s-0581-17,t-nkp,s-0581-17,road,City distribution,store delivery,1.087,9.5
+d-s-0581-18,t-nkp,s-0581-18,road,City distribution,store delivery,1.02,1.8
+d-s-0581-19,t-nkp,s-0581-19,road,City distribution,store delivery,0.874,6.9
+d-s-0581-20,t-nkp,s-0581-20,road,City distribution,store delivery,0.85,2.8
+d-s-0581-21,t-nkp,s-0581-21,road,City distribution,store delivery,1.092,6.7
+d-s-0582-01,t-nkp,s-0582-01,road,E22,store delivery,2.358,22.0
+d-s-0582-02,t-nkp,s-0582-02,road,E22,store delivery,2.234,23.2
+d-s-0582-03,t-nkp,s-0582-03,road,E22,store delivery,0.754,23.1
+d-s-0583-01,t-mot,s-0583-01,road,City distribution,store delivery,5.421,3.8
+d-s-0583-02,t-mot,s-0583-02,road,City distribution,store delivery,2.425,4.8
+d-s-0583-03,t-mot,s-0583-03,road,City distribution,store delivery,2.664,5.2
+d-s-0583-04,t-mot,s-0583-04,road,City distribution,store delivery,2.656,1.6
+d-s-0583-05,t-mot,s-0583-05,road,City distribution,store delivery,0.843,1.7
+d-s-0583-06,t-mot,s-0583-06,road,City distribution,store delivery,0.934,2.0
+d-s-0583-07,t-mot,s-0583-07,road,City distribution,store delivery,0.95,2.6
+d-s-0584-01,t-mot,s-0584-01,road,Rv 50,store delivery,2.042,17.9
+d-s-0584-02,t-mot,s-0584-02,road,Rv 50,store delivery,0.667,19.9
+d-s-0586-01,t-mjo,s-0586-01,road,Local,store delivery,4.482,1.0
+d-s-0586-02,t-mjo,s-0586-02,road,Local,store delivery,2.211,1.6
+d-s-0586-03,t-mjo,s-0586-03,road,Local,store delivery,2.29,1.7
+d-s-0586-04,t-mjo,s-0586-04,road,Local,store delivery,0.685,1.1
+d-s-0586-05,t-mjo,s-0586-05,road,Local,store delivery,0.734,3.0
