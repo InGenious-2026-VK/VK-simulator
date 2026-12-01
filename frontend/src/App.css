@@ -706,14 +706,6 @@ input[type="range"]::-moz-range-thumb {
   border: 1.5px solid #fff;
   box-shadow: 0 0 0 1px rgb(0 0 0 / 0.12);
 }
-.lg-road {
-  display: inline-block;
-  width: 18px;
-  border-radius: 3px;
-  background: #334155;
-  opacity: 0.75;
-  flex-shrink: 0;
-}
 .lg-line {
   width: 14px;
   height: 0;

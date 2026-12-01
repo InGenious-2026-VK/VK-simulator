@@ -93,6 +93,10 @@ def test_routes_follow_real_roads(client, planner, milk):
         for a, b in zip(segs, segs[1:]):
             assert a["coords"][-1] == b["coords"][0]
     assert {"motorway", "local"} <= classes
+    # the dataset's map layer shows the sites, not the road paths
+    ds, _ = milk
+    geo = client.get(f"/api/datasets/{ds['id']}/geometry", headers=planner).json()
+    assert {f["geometry"]["type"] for f in geo["features"]} == {"Point"}
     e4 = next(e for e in net["edges"] if e["id"] == "r-dairy-tnkp-e4")
     assert any(sg["road_class"] == "motorway" and "E4" in sg["road"] for sg in e4["segments"])
 

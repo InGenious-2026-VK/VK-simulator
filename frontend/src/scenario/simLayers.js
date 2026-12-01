@@ -77,7 +77,13 @@ export const ROAD_COLOR = [
 function segmentFeatures(edge, segments, props) {
   return segments.map((sg, i) => ({
     type: 'Feature',
-    properties: { ...props, id: edge.id, seq: i, road_class: sg.road_class, road: sg.road ?? '' },
+    properties: {
+      ...props,
+      id: edge.id,
+      seq: i,
+      road_class: sg.road_class,
+      road: sg.road ?? '',
+    },
     geometry: { type: 'LineString', coordinates: sg.coords },
   }));
 }
@@ -90,7 +96,8 @@ export function networkToFeatures(network, scenario) {
   const edgesFC = {
     type: 'FeatureCollection',
     features: network.edges.flatMap((e) =>
-      segmentFeatures(e, edgeSegments(e), { mode: e.mode, closed: closed.has(e.id) })
+      // onroad: a real road path; the basemap draws the road, so no line of our own
+      segmentFeatures(e, edgeSegments(e), { mode: e.mode, closed: closed.has(e.id), onroad: !!e.segments?.length })
     ),
   };
 
@@ -151,6 +158,7 @@ export function resultToFeatures(result, frame = null, network = null) {
     type: 'FeatureCollection',
     features: result.edges.flatMap((e) =>
       segmentFeatures(e, paths.get(e.id) ?? edgeSegments(e), {
+        onroad: paths.has(e.id),
         closed: e.closed,
         saturated: e.saturated,
         utilization: e.utilization,
@@ -205,9 +213,12 @@ function pointAlong(line, f) {
  * Routes carrying food in the run, with how many shipments to draw on each.
  * Shipments follow the route's road path when the network has one.
  */
+export const GOODS_COLOR = { raw: '#1e3a8a', product: '#059669', saturated: '#dc2626' };
+
 export function flowPaths(result, network = null) {
   if (!result) return [];
   const roads = segmentIndex(network);
+  const typeOf = new Map((network?.nodes ?? result.nodes ?? []).map((n) => [n.id, n.type]));
   const edges = result.edges.filter((e) => !e.closed && e.flow_tpd > 0.05 && e.coords?.length >= 2);
   const max = Math.max(1, ...edges.map((e) => e.flow_tpd));
   return edges.map((e) => {
@@ -217,9 +228,9 @@ export function flowPaths(result, network = null) {
     return {
       line,
       hours: Math.min(MAX_HOURS, Math.max(MIN_HOURS, line.length / KM_PER_HOUR)),
-      dots: Math.max(1, Math.min(4, Math.round((e.flow_tpd / max) * 4))),
-      mode: e.mode,
-      saturated: e.saturated,
+      dots: Math.max(1, Math.min(5, Math.round((e.flow_tpd / max) * 5))),
+      // raw produce leaving farms vs. processed / packaged goods
+      color: e.saturated ? GOODS_COLOR.saturated : typeOf.get(e.source) === 'farm' ? GOODS_COLOR.raw : GOODS_COLOR.product,
     };
   });
 }
@@ -232,9 +243,7 @@ export function flowDotsAt(paths, hour) {
       const f = (((hour / p.hours + i / p.dots) % 1) + 1) % 1;
       features.push({
         type: 'Feature',
-        properties: {
-          color: p.saturated ? '#b91c1c' : p.mode === 'rail' ? '#1e4e6e' : '#0f766e',
-        },
+        properties: { color: p.color },
         geometry: { type: 'Point', coordinates: pointAlong(p.line, f) },
       });
     }
