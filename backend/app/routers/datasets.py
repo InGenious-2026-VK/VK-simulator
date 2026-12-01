@@ -281,9 +281,17 @@ def read_geometry(ds: Dataset, version: int | None = None, file_id: str | None =
                   simplify: float = 0, bbox: list[float] | None = None, limit: int = 5000) -> dict:
     vrow = ds.version_row(version)
     file_meta = {f["name"]: f for f in vrow.meta["files"]}
+    # Road paths (role route_geometry) are how routes are drawn in the
+    # simulation, not map features: left out unless asked for by file.
+    sim = vrow.meta.get("simulation") or {}
+    road_paths = {c["file"] for c in sim.get("components") or [] if c.get("role") == "route_geometry"}
+    if sim.get("role") == "route_geometry":
+        road_paths |= {f.name for f in vrow.files}
     features = []
     for f in vrow.files:
         if file_id and f.id != file_id:
+            continue
+        if not file_id and f.name in road_paths:
             continue
         table = ingest.read_table(Path(f.storage_path), f.format, file_meta.get(f.name))
         if table is None or not table.geometries:

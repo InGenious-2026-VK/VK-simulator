@@ -3,7 +3,6 @@ import MapView from './MapView.jsx';
 import { Badge } from './ui.jsx';
 import { Sparkline, synthSeries } from './charts.jsx';
 import { formatClock } from '../scenario/playback.js';
-import { ROAD_CLASSES } from '../scenario/simLayers.js';
 import {
   IconHand,
   IconMarquee,
@@ -25,10 +24,7 @@ const NODE_KIND = {
   energy: 'Energy / water dependency',
 };
 
-// Legend widths (px) per road class, matching ROAD_WIDTH on the map.
-const ROAD_PX = { motorway: 5, national: 4, regional: 3, county: 2.2, local: 1.6 };
-
-function Legend({ roads = false }) {
+function Legend() {
   const [mini, setMini] = useState(false);
   return (
     <div className={`map-ui map-legend${mini ? ' mini' : ''}`}>
@@ -57,8 +53,16 @@ function Legend({ roads = false }) {
           className="lg-row"
           style={{ marginTop: 6, paddingTop: 6, borderTop: '1px solid var(--border)' }}
         >
-          <i className="lg-line" style={{ borderColor: 'var(--c3)' }} />
-          Commodity flow
+          <i className="lg-swatch" style={{ background: '#1e3a8a', width: 8, height: 8 }} />
+          Raw milk / produce on the move
+        </div>
+        <div className="lg-row">
+          <i className="lg-swatch" style={{ background: '#059669', width: 8, height: 8 }} />
+          Products on the move
+        </div>
+        <div className="lg-row">
+          <i className="lg-swatch" style={{ background: '#dc2626', width: 8, height: 8 }} />
+          Route at full capacity
         </div>
         <div className="lg-row">
           <i
@@ -67,16 +71,6 @@ function Legend({ roads = false }) {
           />
           Disrupted link
         </div>
-        {roads && (
-          <div style={{ marginTop: 6, paddingTop: 6, borderTop: '1px solid var(--border)' }}>
-            {ROAD_CLASSES.map(([cls, label]) => (
-              <div className="lg-row" key={cls}>
-                <i className="lg-road" style={{ height: ROAD_PX[cls] }} />
-                {label}
-              </div>
-            ))}
-          </div>
-        )}
       </div>
     </div>
   );
@@ -233,7 +227,7 @@ export default function MapPanel({
         )}
       </div>
 
-      <Legend roads={!!simState?.simNetwork?.edges?.some((e) => e.segments?.length)} />
+      <Legend />
 
       <div className="map-ui map-scale">
         <span className="scalebar" />

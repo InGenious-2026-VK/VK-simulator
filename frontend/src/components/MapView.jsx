@@ -117,6 +117,8 @@ const byZoom = (scale) => [
   13, ['*', 2.2 * scale, ROAD_WIDTH],
 ];
 const ROUND = { 'line-join': 'round', 'line-cap': 'round' };
+const IDLE_HOURS_PER_SECOND = 1.5; // shipment speed while playback is paused
+const byZoomFlat = 2;
 
 function setupSimLayers(map) {
   for (const id of ['sim-net-edges', 'sim-net-nodes', 'sim-impact-edges', 'sim-impact-demand', 'sim-flow-dots']) {
@@ -131,8 +133,10 @@ function setupSimLayers(map) {
     layout: ROUND,
     paint: {
       'line-color': ROAD_COLOR,
-      'line-width': byZoom(1),
-      'line-opacity': 0.5,
+      // routes on real roads are not drawn (the basemap shows the road) but
+      // stay clickable, to close them; straight-line routes are drawn
+      'line-width': ['case', ['get', 'onroad'], 10, byZoomFlat],
+      'line-opacity': ['case', ['get', 'onroad'], 0.001, 0.5],
     },
   });
   map.addLayer({
@@ -163,6 +167,7 @@ function setupSimLayers(map) {
     id: 'sim-impact-edge',
     type: 'line',
     source: 'sim-impact-edges',
+    filter: ['!', ['get', 'onroad']],
     layout: ROUND,
     paint: {
       'line-color': [
@@ -196,10 +201,10 @@ function setupSimLayers(map) {
     type: 'circle',
     source: 'sim-flow-dots',
     paint: {
-      'circle-radius': 3.2,
+      'circle-radius': ['interpolate', ['linear'], ['zoom'], 6, 1.8, 9, 2.6, 13, 4],
       'circle-color': ['get', 'color'],
       'circle-stroke-color': '#ffffff',
-      'circle-stroke-width': 1,
+      'circle-stroke-width': ['interpolate', ['linear'], ['zoom'], 6, 0.5, 11, 1],
     },
   });
 
@@ -419,7 +424,7 @@ export default function MapView({
       if (map.getLayer(id)) map.setLayoutProperty(id, 'visibility', on ? 'visible' : 'none');
     }
     if (map.getLayer('sim-net-edge')) {
-      map.setPaintProperty('sim-net-edge', 'line-opacity', 0.5 * (networkOpacity / 100));
+      map.setPaintProperty('sim-net-edge', 'line-opacity', ['case', ['get', 'onroad'], 0.001, 0.5 * (networkOpacity / 100)]);
       map.setPaintProperty('sim-net-edge-closed', 'line-opacity', 0.9 * (networkOpacity / 100));
     }
     if (map.getLayer('sim-impact-ring')) {
@@ -438,15 +443,19 @@ export default function MapView({
     const map = mapRef.current;
     const src = map && mapReady ? map.getSource('sim-flow-dots') : null;
     if (!src) return undefined;
-    const draw = () => src.setData(flowDotsAt(paths, clockRef?.current ?? 0));
+    // While paused, shipments keep driving (an idle clock on top of the
+    // playback hour) so the distribution is visible as soon as a run finishes.
+    const started = performance.now();
+    const idle = (now) => (playing ? 0 : ((now - started) / 1000) * IDLE_HOURS_PER_SECOND);
+    const draw = (now = performance.now()) => src.setData(flowDotsAt(paths, (clockRef?.current ?? 0) + idle(now)));
     draw();
-    if (!playing) return undefined;
+    if (!paths.length) return undefined;
     let raf;
     let last = 0;
     const loop = (now) => {
       if (now - last > 33) {
         last = now;
-        draw();
+        draw(now);
       }
       raf = requestAnimationFrame(loop);
     };
