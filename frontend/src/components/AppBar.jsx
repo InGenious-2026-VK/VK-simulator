@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Badge, Button, Select } from './ui.jsx';
-import { IconDownload, IconPlus, IconPlay } from './icons.jsx';
+import { IconDownload, IconPlus, IconPlay, IconSave, IconTrash } from './icons.jsx';
 import { Brand, UserMenu } from './SiteHeader.jsx';
 
 const ROLE_LABELS = {
@@ -93,7 +93,12 @@ export default function AppBar({
   scenarioName,
   scenarioValue,
   presets,
+  saved = [],
+  dirty = false,
   onPickScenario,
+  onSave,
+  canSave = false,
+  onDelete = null,
   runBadge,
   running,
   onNewScenario,
@@ -105,7 +110,12 @@ export default function AppBar({
 }) {
   const scenarioOptions = [
     { value: '', label: 'Custom scenario' },
-    ...presets.map((p) => ({ value: p.id, label: p.name })),
+    ...saved.map((p) => ({
+      value: p.id,
+      label: p.id === scenarioValue && dirty ? `${p.name} (unsaved changes)` : p.name,
+      group: 'My scenarios',
+    })),
+    ...presets.map((p) => ({ value: p.id, label: p.name, group: 'Example scenarios' })),
   ];
 
   return (
@@ -129,6 +139,22 @@ export default function AppBar({
         options={scenarioOptions}
         onChange={onPickScenario}
       />
+
+      <Button
+        size="sm"
+        variant="outline"
+        onClick={onSave}
+        disabled={!canSave}
+        title={onDelete ? 'Save changes to this scenario' : 'Save these settings as a named scenario'}
+      >
+        <IconSave size={14} />
+        {onDelete ? 'Save changes' : 'Save'}
+      </Button>
+      {onDelete && (
+        <Button size="sm" onClick={onDelete} title="Delete this saved scenario" aria-label="Delete scenario">
+          <IconTrash size={14} />
+        </Button>
+      )}
 
       <Badge variant="outline" className="mono run-meta">
         {runBadge}

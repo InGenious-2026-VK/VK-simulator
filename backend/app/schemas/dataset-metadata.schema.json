@@ -283,7 +283,7 @@
       "additionalProperties": false,
       "properties": {
         "role": {
-          "description": "How the simulator uses this dataset (README §9.1). 'network' = a multi-file package whose files are listed in 'components'.",
+          "description": "How the simulator uses this dataset (README §9.1). 'network' = a multi-file package whose files are listed in 'components'. 'route_geometry' = real road paths (LineStrings with route_id, road_class, seq) drawn for existing routes.",
           "enum": [
             "production",
             "processing",
@@ -291,6 +291,7 @@
             "energy",
             "population",
             "demand",
+            "route_geometry",
             "reference",
             "network"
           ]
@@ -366,6 +367,7 @@
             "energy",
             "population",
             "demand",
+            "route_geometry",
             "reference"
           ]
         },

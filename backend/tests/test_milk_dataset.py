@@ -20,7 +20,7 @@ def _rows(name):
 
 def test_package_is_valid_and_consistent():
     assert validate_metadata(META) == []
-    assert {f["name"] for f in META["files"]} == {p.name for p in PKG.glob("*.csv")}
+    assert {f["name"] for f in META["files"]} == {p.name for p in PKG.glob("*.csv")} | {"route_roads.geojson"}
     ids = set()
     for f in ("dairy_farms.csv", "dairy_facilities.csv", "external_supply.csv", "retail_stores.csv",
               "energy_substations.csv"):
@@ -73,6 +73,28 @@ def test_network_comes_only_from_the_dataset(client, planner, milk):
     types = {n["type"] for n in net["nodes"]}
     assert types == {"farm", "import", "processing", "storage", "demand", "energy"}
     assert "built only from the selected" in net["disclaimer"]
+
+
+def test_routes_follow_real_roads(client, planner, milk):
+    _, sel = milk
+    ctx = client.get(f"/api/simulation/context?selection_id={sel}", headers=planner).json()
+    assert ctx["road_paths"] == 266
+    net = client.get(f"/api/network?selection_id={sel}", headers=planner).json()
+    nodes = {n["id"]: n["coords"] for n in net["nodes"]}
+    classes = set()
+    for e in net["edges"]:
+        segs = e["segments"]
+        assert segs and all(len(sg["coords"]) >= 2 for sg in segs)
+        classes |= {sg["road_class"] for sg in segs}
+        # the path starts at the route's source and ends at its target
+        assert segs[0]["coords"][0] == pytest.approx(nodes[e["source"]], abs=1e-4)
+        assert segs[-1]["coords"][-1] == pytest.approx(nodes[e["target"]], abs=1e-4)
+        # consecutive stretches join up
+        for a, b in zip(segs, segs[1:]):
+            assert a["coords"][-1] == b["coords"][0]
+    assert {"motorway", "local"} <= classes
+    e4 = next(e for e in net["edges"] if e["id"] == "r-dairy-tnkp-e4")
+    assert any(sg["road_class"] == "motorway" and "E4" in sg["road"] for sg in e4["segments"])
 
 
 def test_dataset_scenarios_replace_builtin_presets(client, planner, milk):
@@ -133,3 +155,35 @@ def test_standalone_needs_demand(client, planner):
     sel = client.post("/api/selections", headers=planner, json={"dataset_ids": [ds.json()["id"]]}).json()["id"]
     r = client.get(f"/api/simulation/context?selection_id={sel}", headers=planner)
     assert r.status_code == 422 and "no demand" in r.json()["error"]["message"]
+
+
+def test_changed_package_becomes_a_new_version(client, tmp_path):
+    """Servers seeded before a package changed pick the change up on start."""
+    import shutil
+
+    from sqlalchemy import select
+
+    from app.db import SessionLocal
+    from app.orm import Dataset, User
+    from app.seed import load_package
+
+    folder = tmp_path / "pkg"
+    shutil.copytree(PKG, folder)
+    meta = json.loads((folder / "metadata.json").read_text(encoding="utf-8"))
+    meta["title"] = "Milk package copy (test)"
+    (folder / "metadata.json").write_text(json.dumps(meta), encoding="utf-8")
+    db = SessionLocal()
+    try:
+        owner = db.scalar(select(User).where(User.role == "admin"))
+        ds = load_package(db, folder, owner, "private")
+        assert ds is not None and ds.version == 1
+        assert load_package(db, folder, owner, "private") is None  # unchanged: nothing to do
+
+        (folder / "retail_stores.csv").write_text(
+            (folder / "retail_stores.csv").read_text(encoding="utf-8").replace("supermarket 1,", "supermarket A,"), encoding="utf-8")
+        assert load_package(db, folder, owner, "private").version == 2
+        db.expire_all()
+        assert db.get(Dataset, ds.id).status == "ready"
+        assert load_package(db, folder, owner, "private") is None
+    finally:
+        db.close()

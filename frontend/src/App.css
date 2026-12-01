@@ -706,6 +706,14 @@ input[type="range"]::-moz-range-thumb {
   border: 1.5px solid #fff;
   box-shadow: 0 0 0 1px rgb(0 0 0 / 0.12);
 }
+.lg-road {
+  display: inline-block;
+  width: 18px;
+  border-radius: 3px;
+  background: #334155;
+  opacity: 0.75;
+  flex-shrink: 0;
+}
 .lg-line {
   width: 14px;
   height: 0;
@@ -1470,4 +1478,20 @@ table.rank td.num {
 .ev.ev-end {
   transform: translateX(calc(-100% + 4px));
   align-items: flex-end;
+}
+
+/* Short confirmation, bottom centre (e.g. "Saved scenario") */
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  transform: translateX(-50%);
+  z-index: 60;
+  max-width: calc(100vw - 32px);
+  padding: 9px 14px;
+  border-radius: var(--r-sm);
+  background: var(--foreground);
+  color: var(--background);
+  font-size: 12.5px;
+  box-shadow: var(--shadow-lg);
 }

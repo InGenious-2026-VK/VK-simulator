@@ -216,6 +216,14 @@ export const getSimulationContext = (selectionId) =>
   request(`/simulation/context${qs({ selection_id: selectionId })}`);
 export const listRuns = () => request('/simulations?page_size=10');
 
+/** The signed-in user's own named scenarios that fit the selection's network. */
+export const listSavedScenarios = (selectionId) =>
+  request(`/scenarios${qs({ selection_id: selectionId })}`);
+/** @param {{ name: string, description?: string, scenario: object, selection_id?: string }} body */
+export const createSavedScenario = (body) => request('/scenarios', { method: 'POST', body });
+export const updateSavedScenario = (id, body) => request(`/scenarios/${id}`, { method: 'PUT', body });
+export const deleteSavedScenario = (id) => request(`/scenarios/${id}`, { method: 'DELETE' });
+
 /**
  * Run a scenario.
  * @param {{ name?: string, duration_days?: number, disruptions: object[], selection_id?: string }} scenario
