@@ -108,6 +108,7 @@ def _user_from_request(request: Request, db: Session) -> User | None:
     user = db.get(User, payload.get("sub"))
     if not can_sign_in(user):
         raise ApiError(401, "unauthenticated", "Account unavailable.")
+    request.state.user = user  # for the access log
     return user
 
 

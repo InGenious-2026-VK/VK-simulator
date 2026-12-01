@@ -1,0 +1,77 @@
+// Grafana Alloy: ships logs to Loki.
+//   1. Every container of this compose project (docker socket, read-only).
+//      The backend's JSON access log becomes queryable with `| json`.
+//   2. Caddy's access log on the host (/var/log/caddy/*.log), when Caddy
+//      writes one (see monitoring/caddy/Caddyfile.example).
+
+discovery.docker "containers" {
+  host             = "unix:///var/run/docker.sock"
+  refresh_interval = "15s"
+  filter {
+    name   = "label"
+    values = ["com.docker.compose.project=" + coalesce(sys.env("COMPOSE_PROJECT"), "foodchainiq")]
+  }
+}
+
+discovery.relabel "containers" {
+  targets = discovery.docker.containers.targets
+  rule {
+    source_labels = ["__meta_docker_container_label_com_docker_compose_service"]
+    target_label  = "service"
+  }
+  rule {
+    source_labels = ["__meta_docker_container_name"]
+    regex         = "/(.*)"
+    target_label  = "container"
+  }
+  rule {
+    source_labels = ["__meta_docker_container_log_stream"]
+    target_label  = "stream"
+  }
+}
+
+loki.source.docker "containers" {
+  host          = "unix:///var/run/docker.sock"
+  targets       = discovery.relabel.containers.output
+  relabel_rules = discovery.relabel.containers.rules
+  forward_to    = [loki.process.containers.receiver]
+}
+
+loki.process "containers" {
+  // The backend writes JSON lines: lift level and event into labels.
+  stage.match {
+    selector = "{service=\"backend\"}"
+    stage.json {
+      expressions = { level = "level", event = "event" }
+    }
+    stage.labels {
+      values = { level = "", event = "" }
+    }
+  }
+  // Other services: guess the level from the text.
+  stage.match {
+    selector = "{service!=\"backend\"}"
+    stage.regex {
+      expression = "(?i)(?P<level>error|warn|warning|fatal|panic)"
+    }
+    stage.labels {
+      values = { level = "" }
+    }
+  }
+  forward_to = [loki.write.default.receiver]
+}
+
+local.file_match "caddy" {
+  path_targets = [{"__path__" = "/var/log/caddy/*.log", "service" = "caddy", "job" = "caddy"}]
+}
+
+loki.source.file "caddy" {
+  targets    = local.file_match.caddy.targets
+  forward_to = [loki.write.default.receiver]
+}
+
+loki.write "default" {
+  endpoint {
+    url = "http://loki:3100/loki/api/v1/push"
+  }
+}
