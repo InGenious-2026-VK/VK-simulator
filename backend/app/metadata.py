@@ -49,6 +49,15 @@ def validate_metadata(meta: object) -> list[dict]:
         if mfile and mfile not in names:
             errors.append({"path": "/simulation/mapping/file",
                            "message": f"{mfile!r} is not listed in files"})
+    if isinstance(sim, dict) and isinstance(sim.get("components"), list):
+        for i, comp in enumerate(sim["components"]):
+            if isinstance(comp, dict) and comp.get("file") and comp["file"] not in names:
+                errors.append({"path": f"/simulation/components/{i}/file",
+                               "message": f"{comp['file']!r} is not listed in files"})
+    if isinstance(sim, dict) and isinstance(sim.get("scenarios"), list):
+        ids = [s.get("id") for s in sim["scenarios"] if isinstance(s, dict)]
+        if len(ids) != len(set(ids)):
+            errors.append({"path": "/simulation/scenarios", "message": "scenario ids must be unique"})
     return errors
 
 

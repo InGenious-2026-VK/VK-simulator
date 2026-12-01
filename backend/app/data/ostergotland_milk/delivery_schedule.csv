@@ -1,0 +1,267 @@
+route_id,vehicle,trips_per_week,days,departure_time,avg_load_t
+c-f-001,Milk tanker (30 t),3.5,every other day,05:00,2.33
+c-f-002,Milk tanker (30 t),3.5,every other day,05:00,5.6
+c-f-003,Milk tanker (30 t),3.5,every other day,05:00,3.53
+c-f-004,Milk tanker (30 t),3.5,every other day,05:00,6.8
+c-f-005,Milk tanker (30 t),3.5,every other day,05:00,9.35
+c-f-006,Milk tanker (30 t),3.5,every other day,05:00,14.24
+c-f-007,Milk tanker (30 t),3.5,every other day,05:00,9.69
+c-f-008,Milk tanker (30 t),3.5,every other day,05:00,2.83
+c-f-009,Milk tanker (30 t),3.5,every other day,05:00,3.73
+c-f-010,Milk tanker (30 t),3.5,every other day,05:00,9.86
+c-f-011,Milk tanker (30 t),3.5,every other day,05:00,3.47
+c-f-012,Milk tanker (30 t),3.5,every other day,05:00,5.56
+c-f-013,Milk tanker (30 t),3.5,every other day,05:00,3.82
+c-f-014,Milk tanker (30 t),3.5,every other day,05:00,3.71
+c-f-015,Milk tanker (30 t),3.5,every other day,05:00,17.01
+c-f-016,Milk tanker (30 t),3.5,every other day,05:00,5.95
+c-f-017,Milk tanker (30 t),3.5,every other day,05:00,6.93
+c-f-018,Milk tanker (30 t),3.5,every other day,05:00,4.96
+c-f-019,Milk tanker (30 t),3.5,every other day,05:00,6.78
+c-f-020,Milk tanker (30 t),3.5,every other day,05:00,2.5
+c-f-021,Milk tanker (30 t),3.5,every other day,05:00,10.37
+c-f-022,Milk tanker (30 t),3.5,every other day,05:00,4.78
+c-f-023,Milk tanker (30 t),3.5,every other day,05:00,3.4
+c-f-024,Milk tanker (30 t),3.5,every other day,05:00,11.01
+c-f-025,Milk tanker (30 t),3.5,every other day,05:00,5.12
+c-f-026,Milk tanker (30 t),3.5,every other day,05:00,3.6
+c-f-027,Milk tanker (30 t),3.5,every other day,05:00,6.87
+c-f-028,Milk tanker (30 t),3.5,every other day,05:00,5.19
+c-f-029,Milk tanker (30 t),3.5,every other day,05:00,14.17
+c-f-030,Milk tanker (30 t),3.5,every other day,05:00,4.79
+c-f-031,Milk tanker (30 t),3.5,every other day,05:00,6.32
+c-f-032,Milk tanker (30 t),3.5,every other day,05:00,7.34
+c-f-033,Milk tanker (30 t),3.5,every other day,05:00,9.2
+c-f-034,Milk tanker (30 t),3.5,every other day,05:00,4.22
+c-f-035,Milk tanker (30 t),3.5,every other day,05:00,4.9
+c-f-036,Milk tanker (30 t),3.5,every other day,05:00,8.13
+c-f-037,Milk tanker (30 t),3.5,every other day,05:00,4.88
+c-f-038,Milk tanker (30 t),3.5,every other day,05:00,4.52
+c-f-039,Milk tanker (30 t),3.5,every other day,05:00,3.5
+c-f-040,Milk tanker (30 t),3.5,every other day,05:00,5.74
+c-f-041,Milk tanker (30 t),3.5,every other day,05:00,9.51
+c-f-042,Milk tanker (30 t),3.5,every other day,05:00,8.45
+c-f-043,Milk tanker (30 t),3.5,every other day,05:00,1.56
+c-f-044,Milk tanker (30 t),3.5,every other day,05:00,4.97
+c-f-045,Milk tanker (30 t),3.5,every other day,05:00,3.39
+c-f-046,Milk tanker (30 t),3.5,every other day,05:00,4.29
+c-f-047,Milk tanker (30 t),3.5,every other day,05:00,16.34
+c-f-048,Milk tanker (30 t),3.5,every other day,05:00,2.68
+c-f-049,Milk tanker (30 t),3.5,every other day,05:00,8.21
+c-f-050,Milk tanker (30 t),3.5,every other day,05:00,3.2
+c-f-051,Milk tanker (30 t),3.5,every other day,05:00,6.74
+c-f-052,Milk tanker (30 t),3.5,every other day,05:00,12.77
+c-f-053,Milk tanker (30 t),3.5,every other day,05:00,7.14
+c-f-054,Milk tanker (30 t),3.5,every other day,05:00,3.02
+c-f-055,Milk tanker (30 t),3.5,every other day,05:00,5.73
+c-f-056,Milk tanker (30 t),3.5,every other day,05:00,4.26
+c-f-057,Milk tanker (30 t),3.5,every other day,05:00,10.7
+c-f-058,Milk tanker (30 t),3.5,every other day,05:00,2.99
+c-f-059,Milk tanker (30 t),3.5,every other day,05:00,3.02
+c-f-060,Milk tanker (30 t),3.5,every other day,05:00,2.2
+c-f-061,Milk tanker (30 t),3.5,every other day,05:00,4.41
+c-f-062,Milk tanker (30 t),3.5,every other day,05:00,4.61
+c-f-063,Milk tanker (30 t),3.5,every other day,05:00,13.38
+c-f-064,Milk tanker (30 t),3.5,every other day,05:00,8.14
+c-f-065,Milk tanker (30 t),3.5,every other day,05:00,6.05
+c-f-066,Milk tanker (30 t),3.5,every other day,05:00,3.84
+c-f-067,Milk tanker (30 t),3.5,every other day,05:00,5.74
+c-f-068,Milk tanker (30 t),3.5,every other day,05:00,5.06
+c-f-069,Milk tanker (30 t),3.5,every other day,05:00,7.36
+c-f-070,Milk tanker (30 t),3.5,every other day,05:00,4.38
+c-f-071,Milk tanker (30 t),3.5,every other day,05:00,2.12
+c-f-072,Milk tanker (30 t),3.5,every other day,05:00,5.76
+c-f-073,Milk tanker (30 t),3.5,every other day,05:00,7.45
+c-f-074,Milk tanker (30 t),3.5,every other day,05:00,4.45
+c-f-075,Milk tanker (30 t),3.5,every other day,05:00,4.44
+c-f-076,Milk tanker (30 t),3.5,every other day,05:00,4.34
+c-f-077,Milk tanker (30 t),3.5,every other day,05:00,3.52
+c-f-078,Milk tanker (30 t),3.5,every other day,05:00,8.33
+c-f-079,Milk tanker (30 t),3.5,every other day,05:00,4.69
+c-f-080,Milk tanker (30 t),3.5,every other day,05:00,5.7
+c-f-081,Milk tanker (30 t),3.5,every other day,05:00,21.54
+c-f-082,Milk tanker (30 t),3.5,every other day,05:00,15.76
+c-f-083,Milk tanker (30 t),3.5,every other day,05:00,3.56
+c-f-084,Milk tanker (30 t),3.5,every other day,05:00,15.03
+c-f-085,Milk tanker (30 t),3.5,every other day,05:00,11.15
+c-f-086,Milk tanker (30 t),3.5,every other day,05:00,2.57
+c-f-087,Milk tanker (30 t),3.5,every other day,05:00,6.27
+c-f-088,Milk tanker (30 t),3.5,every other day,05:00,5.42
+c-f-089,Milk tanker (30 t),3.5,every other day,05:00,3.29
+c-f-090,Milk tanker (30 t),3.5,every other day,05:00,3.09
+c-f-091,Milk tanker (30 t),3.5,every other day,05:00,3.17
+c-f-092,Milk tanker (30 t),3.5,every other day,05:00,11.23
+c-f-093,Milk tanker (30 t),3.5,every other day,05:00,6.37
+c-f-094,Milk tanker (30 t),3.5,every other day,05:00,6.26
+c-f-095,Milk tanker (30 t),3.5,every other day,05:00,1.36
+c-f-096,Milk tanker (30 t),3.5,every other day,05:00,3.92
+c-f-097,Milk tanker (30 t),3.5,every other day,05:00,4.23
+c-f-098,Milk tanker (30 t),3.5,every other day,05:00,2.21
+c-f-099,Milk tanker (30 t),3.5,every other day,05:00,8.89
+c-f-100,Milk tanker (30 t),3.5,every other day,05:00,8.7
+c-f-101,Milk tanker (30 t),3.5,every other day,05:00,10.98
+c-f-102,Milk tanker (30 t),3.5,every other day,05:00,11.13
+c-f-103,Milk tanker (30 t),3.5,every other day,05:00,8.5
+c-f-104,Milk tanker (30 t),3.5,every other day,05:00,9.87
+c-f-105,Milk tanker (30 t),3.5,every other day,05:00,2.95
+c-f-106,Milk tanker (30 t),3.5,every other day,05:00,17.08
+c-f-107,Milk tanker (30 t),3.5,every other day,05:00,3.48
+c-f-108,Milk tanker (30 t),3.5,every other day,05:00,5.05
+c-f-109,Milk tanker (30 t),3.5,every other day,05:00,6.95
+c-f-110,Milk tanker (30 t),3.5,every other day,05:00,5.52
+c-f-111,Milk tanker (30 t),3.5,every other day,05:00,6.19
+c-f-112,Milk tanker (30 t),3.5,every other day,05:00,1.92
+c-f-113,Milk tanker (30 t),3.5,every other day,05:00,3.58
+c-f-114,Milk tanker (30 t),3.5,every other day,05:00,6.39
+c-f-115,Milk tanker (30 t),3.5,every other day,05:00,5.76
+c-f-116,Milk tanker (30 t),3.5,every other day,05:00,5.04
+c-f-117,Milk tanker (30 t),3.5,every other day,05:00,5.16
+c-f-118,Milk tanker (30 t),3.5,every other day,05:00,2.57
+c-f-119,Milk tanker (30 t),3.5,every other day,05:00,6.56
+c-f-120,Milk tanker (30 t),3.5,every other day,05:00,3.99
+c-f-121,Milk tanker (30 t),3.5,every other day,05:00,2.76
+c-f-122,Milk tanker (30 t),3.5,every other day,05:00,5.31
+c-f-123,Milk tanker (30 t),3.5,every other day,05:00,8.79
+c-f-124,Milk tanker (30 t),3.5,every other day,05:00,6.38
+c-f-125,Milk tanker (30 t),3.5,every other day,05:00,13.14
+c-f-126,Milk tanker (30 t),3.5,every other day,05:00,3.03
+c-f-127,Milk tanker (30 t),3.5,every other day,05:00,7.19
+c-f-128,Milk tanker (30 t),3.5,every other day,05:00,12.74
+c-f-129,Milk tanker (30 t),3.5,every other day,05:00,9.28
+c-f-130,Milk tanker (30 t),3.5,every other day,05:00,4.25
+c-f-131,Milk tanker (30 t),3.5,every other day,05:00,3.64
+c-f-132,Milk tanker (30 t),3.5,every other day,05:00,5.94
+c-f-133,Milk tanker (30 t),3.5,every other day,05:00,10.1
+c-f-134,Milk tanker (30 t),3.5,every other day,05:00,2.31
+c-f-135,Milk tanker (30 t),3.5,every other day,05:00,16.44
+c-f-136,Milk tanker (30 t),3.5,every other day,05:00,11.32
+c-f-137,Milk tanker (30 t),3.5,every other day,05:00,2.65
+c-f-138,Milk tanker (30 t),3.5,every other day,05:00,6.45
+c-f-139,Milk tanker (30 t),3.5,every other day,05:00,12.35
+c-f-140,Milk tanker (30 t),3.5,every other day,05:00,25.72
+c-f-141,Milk tanker (30 t),3.5,every other day,05:00,5.45
+c-f-142,Milk tanker (30 t),3.5,every other day,05:00,2.68
+c-f-143,Milk tanker (30 t),3.5,every other day,05:00,4.35
+c-f-144,Milk tanker (30 t),3.5,every other day,05:00,7.14
+c-f-145,Milk tanker (30 t),3.5,every other day,05:00,3.48
+c-f-146,Milk tanker (30 t),3.5,every other day,05:00,1.58
+c-f-147,Milk tanker (30 t),3.5,every other day,05:00,5.24
+c-f-148,Milk tanker (30 t),3.5,every other day,05:00,2.79
+c-f-149,Milk tanker (30 t),3.5,every other day,05:00,2.53
+c-f-150,Milk tanker (30 t),3.5,every other day,05:00,5.76
+c-f-151,Milk tanker (30 t),3.5,every other day,05:00,4.54
+c-f-152,Milk tanker (30 t),3.5,every other day,05:00,4.24
+c-f-153,Milk tanker (30 t),3.5,every other day,05:00,6.55
+c-f-154,Milk tanker (30 t),3.5,every other day,05:00,12.56
+c-f-155,Milk tanker (30 t),3.5,every other day,05:00,3.94
+c-f-156,Milk tanker (30 t),3.5,every other day,05:00,7.12
+c-f-157,Milk tanker (30 t),3.5,every other day,05:00,5.97
+c-f-158,Milk tanker (30 t),3.5,every other day,05:00,7.85
+c-f-159,Milk tanker (30 t),3.5,every other day,05:00,5.76
+c-f-160,Milk tanker (30 t),3.5,every other day,05:00,6.66
+c-f-161,Milk tanker (30 t),3.5,every other day,05:00,4.87
+c-f-162,Milk tanker (30 t),3.5,every other day,05:00,7.98
+c-f-163,Milk tanker (30 t),3.5,every other day,05:00,3.65
+c-f-164,Milk tanker (30 t),3.5,every other day,05:00,21.34
+c-f-165,Milk tanker (30 t),3.5,every other day,05:00,4.91
+c-f-166,Milk tanker (30 t),3.5,every other day,05:00,8.23
+c-f-167,Milk tanker (30 t),3.5,every other day,05:00,6.98
+c-f-168,Milk tanker (30 t),3.5,every other day,05:00,8.16
+c-f-169,Milk tanker (30 t),3.5,every other day,05:00,9.08
+c-f-170,Milk tanker (30 t),3.5,every other day,05:00,1.56
+c-f-171,Milk tanker (30 t),3.5,every other day,05:00,5.8
+c-f-172,Milk tanker (30 t),3.5,every other day,05:00,1.56
+c-f-173,Milk tanker (30 t),3.5,every other day,05:00,1.83
+c-f-174,Milk tanker (30 t),3.5,every other day,05:00,4.91
+c-f-175,Milk tanker (30 t),3.5,every other day,05:00,6.48
+c-f-176,Milk tanker (30 t),3.5,every other day,05:00,3.11
+r-dairy-tlkp,Refrigerated truck (18 t),14,"daily, two departures",02:00,27.0
+r-dairy-tnkp-e4,Refrigerated truck (18 t),14,"daily, two departures",02:00,18.0
+r-dairy-tmot-rv36,Refrigerated truck (18 t),14,"daily, two departures",02:00,10.5
+r-dairy-tmjo-e4,Refrigerated truck (18 t),14,"daily, two departures",02:00,9.0
+r-tnkp-tlkp-e4,Refrigerated truck (18 t),2,on demand,—,63.0
+r-tlkp-tnkp-e4,Refrigerated truck (18 t),2,on demand,—,63.0
+r-tlkp-tmjo-e4,Refrigerated truck (18 t),2,on demand,—,31.5
+r-tmjo-tmot-rv50,Refrigerated truck (18 t),2,on demand,—,31.5
+r-tmot-tmjo-rv50,Refrigerated truck (18 t),2,on demand,—,31.5
+r-jkp-tmjo-e4,Refrigerated truck (18 t),2,on demand,—,84.0
+r-sthlm-tnkp-e4,Refrigerated truck (18 t),2,on demand,—,84.0
+d-s-0509-01,Refrigerated truck (12 t),6,Mon–Sat,04:00,1.056
+d-s-0509-02,Refrigerated van (3 t),3,"Mon, Wed, Fri",04:00,0.866
+d-s-0512-01,Refrigerated truck (12 t),6,Mon–Sat,04:00,0.757
+d-s-0512-02,Refrigerated van (3 t),3,"Mon, Wed, Fri",04:00,0.565
+d-s-0513-01,Refrigerated truck (12 t),6,Mon–Sat,04:00,2.19
+d-s-0513-02,Refrigerated van (3 t),3,"Mon, Wed, Fri",04:00,1.241
+d-s-0560-01,Refrigerated truck (12 t),6,Mon–Sat,04:00,1.179
+d-s-0560-02,Refrigerated van (3 t),3,"Mon, Wed, Fri",04:00,0.73
+d-s-0561-01,Refrigerated truck (12 t),6,Mon–Sat,04:00,1.332
+d-s-0561-02,Refrigerated truck (12 t),6,Mon–Sat,04:00,1.399
+d-s-0561-03,Refrigerated van (3 t),3,"Mon, Wed, Fri",04:00,1.055
+d-s-0562-01,Refrigerated truck (12 t),6,Mon–Sat,04:00,2.444
+d-s-0562-02,Refrigerated truck (12 t),6,Mon–Sat,04:00,2.266
+d-s-0562-03,Refrigerated van (3 t),3,"Mon, Wed, Fri",04:00,1.519
+d-s-0562-04,Refrigerated van (3 t),3,"Mon, Wed, Fri",04:00,1.535
+d-s-0563-01,Refrigerated truck (12 t),6,Mon–Sat,04:00,1.593
+d-s-0563-02,Refrigerated van (3 t),3,"Mon, Wed, Fri",04:00,1.141
+d-s-0580-01,Refrigerated truck (12 t),7,Mon–Sun,04:00,4.739
+d-s-0580-02,Refrigerated truck (12 t),7,Mon–Sun,04:00,3.854
+d-s-0580-03,Refrigerated truck (12 t),7,Mon–Sun,04:00,4.134
+d-s-0580-04,Refrigerated truck (12 t),6,Mon–Sat,04:00,2.359
+d-s-0580-05,Refrigerated truck (12 t),6,Mon–Sat,04:00,2.388
+d-s-0580-06,Refrigerated truck (12 t),6,Mon–Sat,04:00,2.819
+d-s-0580-07,Refrigerated truck (12 t),6,Mon–Sat,04:00,2.701
+d-s-0580-08,Refrigerated truck (12 t),6,Mon–Sat,04:00,2.162
+d-s-0580-09,Refrigerated truck (12 t),6,Mon–Sat,04:00,2.326
+d-s-0580-10,Refrigerated truck (12 t),6,Mon–Sat,04:00,2.219
+d-s-0580-11,Refrigerated truck (12 t),6,Mon–Sat,04:00,2.294
+d-s-0580-12,Refrigerated truck (12 t),6,Mon–Sat,04:00,2.7
+d-s-0580-13,Refrigerated van (3 t),3,"Mon, Wed, Fri",04:00,1.916
+d-s-0580-14,Refrigerated van (3 t),3,"Mon, Wed, Fri",04:00,1.927
+d-s-0580-15,Refrigerated van (3 t),3,"Mon, Wed, Fri",04:00,1.715
+d-s-0580-16,Refrigerated van (3 t),3,"Mon, Wed, Fri",04:00,1.491
+d-s-0580-17,Refrigerated van (3 t),3,"Mon, Wed, Fri",04:00,1.75
+d-s-0580-18,Refrigerated van (3 t),3,"Mon, Wed, Fri",04:00,1.701
+d-s-0580-19,Refrigerated van (3 t),3,"Mon, Wed, Fri",04:00,1.752
+d-s-0580-20,Refrigerated van (3 t),3,"Mon, Wed, Fri",04:00,1.587
+d-s-0580-21,Refrigerated van (3 t),3,"Mon, Wed, Fri",04:00,1.496
+d-s-0580-22,Refrigerated van (3 t),3,"Mon, Wed, Fri",04:00,1.652
+d-s-0580-23,Refrigerated van (3 t),3,"Mon, Wed, Fri",04:00,1.498
+d-s-0580-24,Refrigerated van (3 t),3,"Mon, Wed, Fri",04:00,1.946
+d-s-0581-01,Refrigerated truck (12 t),7,Mon–Sun,04:00,4.304
+d-s-0581-02,Refrigerated truck (12 t),7,Mon–Sun,04:00,3.943
+d-s-0581-03,Refrigerated truck (12 t),7,Mon–Sun,04:00,3.975
+d-s-0581-04,Refrigerated truck (12 t),6,Mon–Sat,04:00,2.093
+d-s-0581-05,Refrigerated truck (12 t),6,Mon–Sat,04:00,2.558
+d-s-0581-06,Refrigerated truck (12 t),6,Mon–Sat,04:00,2.259
+d-s-0581-07,Refrigerated truck (12 t),6,Mon–Sat,04:00,2.564
+d-s-0581-08,Refrigerated truck (12 t),6,Mon–Sat,04:00,2.133
+d-s-0581-09,Refrigerated truck (12 t),6,Mon–Sat,04:00,2.528
+d-s-0581-10,Refrigerated truck (12 t),6,Mon–Sat,04:00,2.382
+d-s-0581-11,Refrigerated truck (12 t),6,Mon–Sat,04:00,2.219
+d-s-0581-12,Refrigerated van (3 t),3,"Mon, Wed, Fri",04:00,1.68
+d-s-0581-13,Refrigerated van (3 t),3,"Mon, Wed, Fri",04:00,1.678
+d-s-0581-14,Refrigerated van (3 t),3,"Mon, Wed, Fri",04:00,1.335
+d-s-0581-15,Refrigerated van (3 t),3,"Mon, Wed, Fri",04:00,1.47
+d-s-0581-16,Refrigerated van (3 t),3,"Mon, Wed, Fri",04:00,1.666
+d-s-0581-17,Refrigerated van (3 t),3,"Mon, Wed, Fri",04:00,1.692
+d-s-0581-18,Refrigerated van (3 t),3,"Mon, Wed, Fri",04:00,1.587
+d-s-0581-19,Refrigerated van (3 t),3,"Mon, Wed, Fri",04:00,1.36
+d-s-0581-20,Refrigerated van (3 t),3,"Mon, Wed, Fri",04:00,1.323
+d-s-0581-21,Refrigerated van (3 t),3,"Mon, Wed, Fri",04:00,1.699
+d-s-0582-01,Refrigerated truck (12 t),6,Mon–Sat,04:00,1.834
+d-s-0582-02,Refrigerated truck (12 t),6,Mon–Sat,04:00,1.737
+d-s-0582-03,Refrigerated van (3 t),3,"Mon, Wed, Fri",04:00,1.174
+d-s-0583-01,Refrigerated truck (12 t),7,Mon–Sun,04:00,3.614
+d-s-0583-02,Refrigerated truck (12 t),6,Mon–Sat,04:00,1.886
+d-s-0583-03,Refrigerated truck (12 t),6,Mon–Sat,04:00,2.072
+d-s-0583-04,Refrigerated truck (12 t),6,Mon–Sat,04:00,2.066
+d-s-0583-05,Refrigerated van (3 t),3,"Mon, Wed, Fri",04:00,1.311
+d-s-0583-06,Refrigerated van (3 t),3,"Mon, Wed, Fri",04:00,1.454
+d-s-0583-07,Refrigerated van (3 t),3,"Mon, Wed, Fri",04:00,1.477
+d-s-0584-01,Refrigerated truck (12 t),6,Mon–Sat,04:00,1.588
+d-s-0584-02,Refrigerated van (3 t),3,"Mon, Wed, Fri",04:00,1.038
+d-s-0586-01,Refrigerated truck (12 t),7,Mon–Sun,04:00,2.988
+d-s-0586-02,Refrigerated truck (12 t),6,Mon–Sat,04:00,1.72
+d-s-0586-03,Refrigerated truck (12 t),6,Mon–Sat,04:00,1.782
+d-s-0586-04,Refrigerated van (3 t),3,"Mon, Wed, Fri",04:00,1.066
+d-s-0586-05,Refrigerated van (3 t),3,"Mon, Wed, Fri",04:00,1.141

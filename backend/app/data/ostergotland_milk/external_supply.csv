@@ -1,0 +1,3 @@
+source_id,name,type,lat,lon,supply_tpd
+ext-arla-jkp,Arla Jönköping dairy (outside the county),import,57.7826,14.1618,40
+ext-arla-sthlm,Arla Stockholm dairy (outside the county),import,59.45,17.8,40

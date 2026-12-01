@@ -1,0 +1,14 @@
+substation_id,name,municipality,lat,lon
+e-odeshog,Ödeshög substation (synthetic),Ödeshög,58.241,14.636
+e-ydre,Ydre substation (synthetic),Ydre,57.835,15.259
+e-kinda,Kinda substation (synthetic),Kinda,57.999,15.615
+e-boxholm,Boxholm substation (synthetic),Boxholm,58.208,15.036
+e-atvidaberg,Åtvidaberg substation (synthetic),Åtvidaberg,58.213,15.982
+e-finspang,Finspång substation (synthetic),Finspång,58.7178,15.7494
+e-valdemarsvik,Valdemarsvik substation (synthetic),Valdemarsvik,58.214,16.584
+e-linkoping,Linköping substation (synthetic),Linköping,58.4228,15.6034
+e-norrkoping,Norrköping substation (synthetic),Norrköping,58.5997,16.1744
+e-soderkoping,Söderköping substation (synthetic),Söderköping,58.492,16.306
+e-motala,Motala substation (synthetic),Motala,58.5491,15.0185
+e-vadstena,Vadstena substation (synthetic),Vadstena,58.46,14.872
+e-mjolby,Mjölby substation (synthetic),Mjölby,58.338,15.113

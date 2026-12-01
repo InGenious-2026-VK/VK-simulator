@@ -67,7 +67,7 @@ export function useSimulation(selectionId = null) {
     getNetwork(selectionId)
       .then((n) => alive && setNetwork(n))
       .catch((e) => alive && setNetworkError(e.message));
-    getPresets()
+    getPresets(selectionId)
       .then((p) => alive && setPresets(p))
       .catch(() => {});
     return () => {

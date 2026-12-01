@@ -542,7 +542,10 @@ baseline. With the optional `?selection_id=` (sign-in required) it returns the n
 with `meta.sources` listing which dataset each node or edge came from.
 
 ### `GET /presets` · no auth
-Named example scenarios.
+Named example scenarios. With `?selection_id=` (sign-in required): the
+scenarios shipped in the selected datasets' metadata (`simulation.scenarios`)
+whose nodes and routes exist in that network, followed by the built-in presets
+that fit it. Built-in presets are left out when the network is standalone (see §9.1).
 
 ### `GET /simulation/context?selection_id={id}`
 Shows the Simulation window how a selection maps onto the model, before any
@@ -637,6 +640,43 @@ Example mapping, from `examples/metadata.example.json`:
 Records whose `id` matches a baseline node or edge **replace** it. Others are
 **added** and snapped to the nearest town or corridor node. Roles the
 selection does not cover use the synthetic baseline.
+
+`production` records whose mapped `type` contains `import` or `external`
+become `import` nodes: supply from outside the region.
+
+#### Multi-file datasets and standalone networks
+
+A dataset can feed several roles from different files with role `network`
+and a `components` list. With `baseline: "none"` the network is built **only**
+from the selected datasets: no baseline nodes or routes, no guessed links
+(only the datasets' own `logistics` routes connect nodes) and no matching by
+name. `GET /simulation/context` then returns `"standalone": true`, and roles
+the datasets don't provide show `{"source": "none"}`. A standalone selection
+must define demand, or the context returns `422 network_invalid`.
+
+```json
+"simulation": {
+  "role": "network",
+  "baseline": "none",
+  "components": [
+    { "role": "production", "file": "dairy_farms.csv",
+      "mapping": { "id": "farm_id", "production_tpd": "milk_tpd", "depends_on": "depends_on" } },
+    { "role": "demand", "file": "retail_stores.csv",
+      "mapping": { "id": "store_id", "demand_tpd": "fresh_dairy_tpd", "population": "population_served" } },
+    { "role": "logistics", "file": "transport_routes.csv",
+      "mapping": { "id": "route_id", "capacity_tpd": "capacity_tpd" } }
+  ],
+  "scenarios": [
+    { "id": "dairy-shutdown", "name": "Dairy shut down", "description": "…",
+      "scenario": { "duration_days": 7,
+                    "disruptions": [{ "kind": "node_outage", "node_id": "arla-lkp-dairy" }] } }
+  ]
+}
+```
+
+A complete example is the Östergötland milk supply chain package in
+`backend/app/data/ostergotland_milk/` (see its README). It is seeded with the demo
+data, or loaded with `python -m app.load_package`.
 
 ---
 

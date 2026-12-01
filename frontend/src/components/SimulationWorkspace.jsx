@@ -56,7 +56,13 @@ export default function SimulationWorkspace({ selectionId = null, context = null
 
   const plugins = useMemo(() => [...LAYER_PLUGINS, ...datasetPlugins], [datasetPlugins]);
   const pluginById = useMemo(() => new Map(plugins.map((p) => [p.id, p])), [plugins]);
-  const [activeLayers, setActiveLayers] = useState(() => initialVisibility(plugins));
+  // With a dataset-only network, the built-in (baseline) reference layers start hidden:
+  // nothing on the map should suggest the simulation uses them.
+  const [activeLayers, setActiveLayers] = useState(() => {
+    const vis = initialVisibility(plugins);
+    if (context?.standalone) for (const p of LAYER_PLUGINS) vis[p.id] = false;
+    return vis;
+  });
   const [order, setOrder] = useState(() => loadOrder(datasetPlugins.map((p) => p.id)));
 
   const [basemap, setBasemap] = useState('light');

@@ -222,14 +222,14 @@ function Results({ result, frame }) {
 
       <div className="rsection">
         <div className="rhead">
-          <h4>Municipalities</h4>
+          <h4>Most affected</h4>
           <div className="spacer" />
           <span className="meta mono">{frame && !frame.atEnd ? `at ${when}` : 'end of run'}</span>
         </div>
         <table className="rank">
           <thead>
             <tr>
-              <th>Municipality</th>
+              <th>Demand point</th>
               <th className="num">Without food</th>
               <th className="num">Buffer left</th>
             </tr>
@@ -365,7 +365,7 @@ function Compare({ onExit, result }) {
           <table className="rank">
             <thead>
               <tr>
-                <th>Municipality</th>
+                <th>Demand point</th>
                 <th className="num">A</th>
                 <th className="num">B</th>
               </tr>
@@ -489,7 +489,7 @@ function Idle({ onRun, network, error }) {
             v={network ? Math.round(network.nodes.filter((n) => n.type === 'demand').reduce((a, n) => a + (n.demand_tpd || 0), 0)) : '—'}
             unit="t/d"
           />
-          <Kpi k="Municipalities" v={network ? network.nodes.filter((n) => n.type === 'demand').length : '—'} />
+          <Kpi k="Demand points" v={network ? network.nodes.filter((n) => n.type === 'demand').length : '—'} />
         </div>
       </div>
       <RecentRuns />
