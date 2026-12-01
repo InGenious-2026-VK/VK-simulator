@@ -2,8 +2,11 @@
 
     python backend/scripts/generate_milk_dataset.py
 
-Writes CSV files + metadata.json + README.md to
-backend/app/data/ostergotland_milk/. The output is deterministic (fixed
+Writes the CSV files and metadata.json to backend/app/data/ostergotland_milk/
+(README.md there is written by hand). Real road paths come from
+`fetch_route_roads.py`, which writes route_roads.geojson; when that file
+exists, its lengths are the routes' road distances and it is part of the
+package. Run the fetch script after this one when routes change. The output is deterministic (fixed
 random seed), so re-running only changes files when this script changes.
 
 WHAT IS REAL AND WHAT IS NOT
@@ -143,7 +146,7 @@ TRUNK_ROUTES = [
     # id, source, target, road, capacity_tpd, kind
     ("r-dairy-tlkp", "arla-lkp-dairy", "t-lkp", "Tornby local road", 90, "primary"),
     ("r-dairy-tnkp-e4", "arla-lkp-dairy", "t-nkp", "E4 Linköping–Norrköping", 60, "primary"),
-    ("r-dairy-tmot-rv36", "arla-lkp-dairy", "t-mot", "Rv 36 Linköping–Motala", 35, "primary"),
+    ("r-dairy-tmot-rv36", "arla-lkp-dairy", "t-mot", "Rv 34 / väg 1050 Linköping–Motala", 35, "primary"),
     ("r-dairy-tmjo-e4", "arla-lkp-dairy", "t-mjo", "E4 Linköping–Mjölby", 30, "primary"),
     ("r-tnkp-tlkp-e4", "t-nkp", "t-lkp", "E4 Norrköping–Linköping", 30, "backup"),
     ("r-tlkp-tnkp-e4", "t-lkp", "t-nkp", "E4 Linköping–Norrköping", 30, "backup"),
@@ -154,7 +157,20 @@ TRUNK_ROUTES = [
     ("r-sthlm-tnkp-e4", "ext-arla-sthlm", "t-nkp", "E4 Stockholm–Norrköping", 40, "import"),
 ]
 
-ROAD_FACTOR = 1.25  # road distance ≈ straight line × 1.25
+ROAD_FACTOR = 1.25  # road distance ≈ straight line × 1.25 (when no road path was fetched)
+ROADS_FILE = "route_roads.geojson"
+
+
+def road_lengths() -> dict[str, float]:
+    """Route id -> road distance (km) from route_roads.geojson, if fetched."""
+    path = OUT / ROADS_FILE
+    if not path.exists():
+        return {}
+    out: dict[str, float] = {}
+    for f in json.loads(path.read_text(encoding="utf-8"))["features"]:
+        rid = f["properties"]["route_id"]
+        out[rid] = out.get(rid, 0.0) + f["properties"]["length_km"]
+    return out
 
 
 # ---------------------------------------------------------------- helpers
@@ -280,7 +296,11 @@ def main() -> None:
     pos.update({e["source_id"]: (e["lat"], e["lon"]) for e in external})
     pos.update({s["store_id"]: (s["lat"], s["lon"]) for s in stores})
 
-    def dist(a, b):
+    road_km = road_lengths()
+
+    def dist(a, b, rid=None):
+        if rid in road_km:
+            return round(max(0.5, road_km[rid]), 1)
         return round(max(1.0, km(*pos[a], *pos[b]) * ROAD_FACTOR), 1)
 
     routes, schedule = [], []
@@ -288,13 +308,14 @@ def main() -> None:
         rid = f"c-{f['farm_id']}"
         routes.append({"route_id": rid, "source": f["farm_id"], "target": "arla-lkp-dairy", "mode": "road",
                        "road": "Milk collection", "route_type": "collection",
-                       "capacity_tpd": round(f["milk_tpd"] * 1.5, 3), "distance_km": dist(f["farm_id"], "arla-lkp-dairy")})
+                       "capacity_tpd": round(f["milk_tpd"] * 1.5, 3),
+                       "distance_km": dist(f["farm_id"], "arla-lkp-dairy", rid)})
         schedule.append({"route_id": rid, "vehicle": "Milk tanker (30 t)", "trips_per_week": 3.5,
                          "days": "every other day", "departure_time": "05:00",
                          "avg_load_t": round(f["milk_tpd"] * 2, 2)})
     for rid, s, t, road, cap, kind in TRUNK_ROUTES:
         routes.append({"route_id": rid, "source": s, "target": t, "mode": "road", "road": road,
-                       "route_type": kind, "capacity_tpd": cap, "distance_km": dist(s, t)})
+                       "route_type": kind, "capacity_tpd": cap, "distance_km": dist(s, t, rid)})
         schedule.append({"route_id": rid, "vehicle": "Refrigerated truck (18 t)",
                          "trips_per_week": 14 if kind == "primary" else 2,
                          "days": "daily, two departures" if kind == "primary" else "on demand",
@@ -305,7 +326,7 @@ def main() -> None:
         rid = f"d-{st['store_id']}"
         routes.append({"route_id": rid, "source": term, "target": st["store_id"], "mode": "road", "road": road,
                        "route_type": "store delivery", "capacity_tpd": round(st["fresh_dairy_tpd"] * 1.5, 3),
-                       "distance_km": dist(term, st["store_id"])})
+                       "distance_km": dist(term, st["store_id"], rid)})
         trips = STORE_DELIVERIES[st["type"]]
         schedule.append({"route_id": rid, "vehicle": "Refrigerated truck (12 t)" if st["type"] != "convenience"
                          else "Refrigerated van (3 t)", "trips_per_week": trips,
@@ -377,6 +398,7 @@ LATLON = [col("lat", "number", "latitude"), col("lon", "number", "longitude")]
 
 
 def metadata(farms, stores) -> dict:
+    has_roads = (OUT / ROADS_FILE).exists()
     return {
         "schema_version": "1.0",
         "title": "Östergötland milk supply chain (synthetic)",
@@ -402,7 +424,8 @@ def metadata(farms, stores) -> dict:
         "license": "CC0-1.0",
         "contact": {"name": "FoodChainIQ team"},
         "sensitivity": "open",
-        "spatial": {"crs": "EPSG:4326", "region": "Östergötland", "geometry_type": "point",
+        "spatial": {"crs": "EPSG:4326", "region": "Östergötland",
+                    "geometry_type": "mixed" if has_roads else "point",
                     "bbox": [14.1, 57.7, 17.9, 59.5]},
         "temporal": {"start": "2015-01-01", "end": "2024-12-31", "resolution": "year"},
         "files": [
@@ -444,6 +467,14 @@ def metadata(farms, stores) -> dict:
                          col("route_type", "string", "category"),
                          col("capacity_tpd", "number", "measure", "t/day"),
                          col("distance_km", "number", "measure", "km")]},
+            *([{"name": ROADS_FILE, "format": "geojson",
+                "description": ("Real road path of every route, one line per stretch of road, from OSRM routing "
+                                "on OpenStreetMap data (© OpenStreetMap contributors, ODbL)."),
+                "columns": [col("route_id", "string", "id"), col("seq", "integer"),
+                            col("road_class", "string", "category",
+                                desc="motorway | national | regional | county | local"),
+                            col("road", "string", "name"),
+                            col("length_km", "number", "measure", "km")]}] if has_roads else []),
             {"name": "delivery_schedule.csv", "format": "csv",
              "description": "Usual distribution pattern for every route: vehicle, trips, days and loads.",
              "columns": [col("route_id", "string", "id"), col("vehicle", "string", "category"),
@@ -501,6 +532,9 @@ def metadata(farms, stores) -> dict:
                 {"role": "logistics", "file": "transport_routes.csv",
                  "mapping": {"id": "route_id", "source": "source", "target": "target", "mode": "mode",
                              "capacity_tpd": "capacity_tpd", "distance_km": "distance_km"}},
+                *([{"role": "route_geometry", "file": ROADS_FILE,
+                    "mapping": {"route_id": "route_id", "road_class": "road_class", "road": "road",
+                                "seq": "seq"}}] if has_roads else []),
             ],
             "scenarios": SCENARIOS,
         },
@@ -535,7 +569,7 @@ SCENARIOS = [
      "scenario": {"name": "Feed crisis (−60% milk)", "duration_days": 21,
                   "disruptions": [{"kind": "production_shock", "factor": 0.4}]}},
     {"id": "milk-winter-storm", "name": "Winter storm",
-     "description": ("Snowstorm: the E4 north of Linköping and Rv 36 to Motala close, and diesel deliveries "
+     "description": ("Snowstorm: the E4 north of Linköping and the road to Motala (väg 1050) close, and diesel deliveries "
                      "are disrupted (−30% road capacity) for six days."),
      "scenario": {"name": "Winter storm", "duration_days": 6,
                   "disruptions": [{"kind": "edge_closure", "edge_id": "r-dairy-tnkp-e4"},

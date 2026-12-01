@@ -32,7 +32,8 @@ from .orm import Dataset
 
 INPUT_ROLES = ["production", "processing", "logistics", "energy", "population"]
 ROLE_ORDER = {"energy": 0, "production": 1, "processing": 2, "population": 3, "demand": 3,
-              "logistics": 4, "reference": 5}
+              "logistics": 4, "route_geometry": 5, "reference": 6}
+ROAD_CLASSES = ("motorway", "national", "regional", "county", "local")
 
 
 def _km(a: list[float], b: list[float]) -> float:
@@ -112,6 +113,47 @@ def _records(ds: Dataset, version: int, mapping: dict) -> list[tuple[dict, list[
         geoms = table.geometries or [None] * len(table.rows)
         return [(r, ingest.representative_point(g)) for r, g in zip(table.rows, geoms)]
     return []
+
+
+def _geometries(ds: Dataset, version: int, mapping: dict) -> list[tuple[dict, dict | None]]:
+    """Rows with their full geometry (not reduced to a point)."""
+    vrow = ds.version_row(version)
+    if vrow is None:
+        return []
+    file_meta = {f["name"]: f for f in vrow.meta.get("files", [])}
+    files = [f for f in vrow.files if not mapping.get("file") or f.name == mapping["file"]]
+    for f in files:
+        table = ingest.read_table(Path(f.storage_path), f.format, file_meta.get(f.name))
+        if table is not None:
+            return list(zip(table.rows, table.geometries or [None] * len(table.rows)))
+    return []
+
+
+def _apply_paths(b: "_Builder", ds: Dataset, version: int, mapping: dict) -> dict:
+    """Attach real road paths to existing routes (role "route_geometry").
+
+    One LineString per stretch of road; `route_id` names the route, `road_class`
+    (motorway | national | regional | county | local) sets how it is drawn and
+    `seq` orders the stretches of a route. Paths never create routes.
+    """
+    found: dict[str, list[tuple[float, dict]]] = {}
+    skipped = 0
+    for i, (row, geom) in enumerate(_geometries(ds, version, mapping)):
+        rid = _get(row, mapping, "route_id")
+        coords = (geom or {}).get("coordinates") if (geom or {}).get("type") == "LineString" else None
+        if rid is None or str(rid) not in b.edges or not coords or len(coords) < 2:
+            skipped += 1
+            continue
+        cls = str(_get(row, mapping, "road_class") or "local").lower()
+        seq = _num(_get(row, mapping, "seq"))
+        found.setdefault(str(rid), []).append((seq if seq is not None else i, {
+            "road_class": cls if cls in ROAD_CLASSES else "local",
+            "road": str(_get(row, mapping, "road") or ""),
+            "coords": [[float(c[0]), float(c[1])] for c in coords],
+        }))
+    for rid, segs in found.items():
+        b.edges[rid].segments = [s for _, s in sorted(segs, key=lambda x: x[0])]
+    return {"routes": len(found), "records_skipped": skipped}
 
 
 def _get(row: dict, mapping: dict, key: str) -> Any:
@@ -319,11 +361,12 @@ def build(db: Session, items: list[dict]) -> tuple[Network, dict]:
     inputs: dict[str, dict] = {r: {"source": "none" if standalone else "baseline"} for r in INPUT_ROLES}
     map_layers, warnings, scenarios = [], [], []
     used: list[dict] = []
+    road_paths = 0
 
     parts = []
     for n, (ds, version, vrow) in enumerate(resolved):
         sim = vrow.meta.get("simulation") or {}
-        used.append({"id": ds.id, "version": version})
+        used.append({"id": ds.id, "version": version, "title": ds.title})
         roles = [r for r, _ in _parts(vrow)]
         if (vrow.summary or {}).get("has_geometry"):
             map_layers.append({"dataset_id": ds.id, "title": ds.title,
@@ -337,6 +380,18 @@ def build(db: Session, items: list[dict]) -> tuple[Network, dict]:
 
     for _, _, _, ds, version, role, mapping in sorted(parts, key=lambda p: p[:3]):
         if role == "reference":
+            continue
+        if role == "route_geometry":
+            label = ds.title + (f" ({mapping['file']})" if mapping.get("file") else "")
+            try:
+                stats = _apply_paths(b, ds, version, mapping)
+            except Exception as exc:  # noqa: BLE001
+                warnings.append(f"{label}: road paths could not be read ({exc}).")
+                continue
+            road_paths += stats["routes"]
+            if stats["records_skipped"]:
+                warnings.append(f"{label}: {stats['records_skipped']} road stretch(es) skipped "
+                                f"(unknown route or not a line).")
             continue
         key = "population" if role == "demand" else role
         label = ds.title + (f" ({mapping['file']})" if mapping.get("file") else "")
@@ -372,4 +427,4 @@ def build(db: Session, items: list[dict]) -> tuple[Network, dict]:
         raise ApiError(422, "network_invalid",
                        f"The selected datasets produce an invalid network: {exc}") from exc
     return net, {"inputs": inputs, "map_layers": map_layers, "warnings": warnings, "datasets": used,
-                 "standalone": standalone, "scenarios": scenarios}
+                 "standalone": standalone, "scenarios": scenarios, "road_paths": road_paths}

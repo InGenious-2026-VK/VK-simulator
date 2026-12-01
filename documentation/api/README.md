@@ -547,6 +547,27 @@ scenarios shipped in the selected datasets' metadata (`simulation.scenarios`)
 whose nodes and routes exist in that network, followed by the built-in presets
 that fit it. Built-in presets are left out when the network is standalone (see §9.1).
 
+### Saved scenarios: `GET` · `POST /scenarios`, `PUT` · `DELETE /scenarios/{id}`
+A signed-in user's own named scenarios, stored with the account so they are
+there at the next sign-in. They are private to the user.
+
+```json
+{ "name": "E4 closed + diesel shortage",
+  "description": "Winter week",
+  "selection_id": "sel_3hq9",
+  "scenario": { "duration_days": 10,
+                "disruptions": [{ "kind": "edge_closure", "edge_id": "r-tlkp-tnkp-e4" },
+                                { "kind": "fuel_shortage", "factor": 0.6 }] } }
+```
+
+`POST` returns `201` with `{ id: "scn_…", name, description, scenario, datasets,
+saved: true, created_at, updated_at }`; `datasets` records which datasets were
+selected. `PUT` replaces name, description and scenario. Names are unique per
+user, ignoring case (`409 scenario_name_taken`). A scenario that disrupts a
+route or node missing from the network (the baseline, or the network of
+`selection_id`) is refused with `422 scenario_invalid`. `GET
+/scenarios?selection_id=` lists only the scenarios that fit that network.
+
 ### `GET /simulation/context?selection_id={id}`
 Shows the Simulation window how a selection maps onto the model, before any
 run:
@@ -625,6 +646,7 @@ fields:
 | `logistics` | edges | `id`, `source`, `target`, `capacity_tpd` | `distance_km`, `mode` |
 | `energy` | `substation` nodes | `id`, `geometry` | `serves` (list of node IDs → `depends_on`) |
 | `population` / `demand` | `town` nodes | `id` or `municipality_code`, `population` | `demand_tpd`, `local_stock_days` |
+| `route_geometry` | real road path of existing edges (drawing only) | `route_id`, LineString geometry | `road_class`, `road`, `seq` |
 | `reference` | map layer only | — | — |
 
 Example mapping, from `examples/metadata.example.json`:
@@ -673,6 +695,19 @@ must define demand, or the context returns `422 network_invalid`.
   ]
 }
 ```
+
+#### Road paths (`route_geometry`)
+
+A GeoJSON file of LineStrings, one per stretch of road, gives routes their real
+road path. `route_id` names the edge (it must exist, from a `logistics` file),
+`seq` orders the stretches of a route, and `road_class` is one of `motorway`,
+`national`, `regional`, `county` or `local` (anything else counts as `local`).
+`GET /network` then returns each such edge with `segments: [{ road_class,
+road, coords }]`; the Simulation window draws the route along those roads, with
+a width per class, and moves shipments along them during playback. Paths only
+change the drawing; the model still uses the edge's `capacity_tpd` and
+`distance_km`. `GET /simulation/context` reports `road_paths`, the number of
+routes that got one.
 
 A complete example is the Östergötland milk supply chain package in
 `backend/app/data/ostergotland_milk/` (see its README). It is seeded with the demo
@@ -746,6 +781,7 @@ Audit actions: `login`, `dataset.upload`, `dataset.update`,
 | GET | `/health` | — |
 | GET | `/network` | 4 Simulation |
 | GET | `/presets` | 4 Simulation |
+| GET · POST · PUT · DELETE | `/scenarios` · `/scenarios/{id}` | 4 Simulation |
 | GET | `/simulation/context` | 4 Simulation |
 | POST | `/simulate` | 4 Simulation |
 | GET | `/simulations` · `/simulations/{run_id}` | 4 Simulation |

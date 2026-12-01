@@ -4,7 +4,14 @@ import 'maplibre-gl/dist/maplibre-gl.css';
 import boundaryData from '../data/ostergotland-boundary.json';
 import { LAYER_PLUGINS } from '../layers/registry.js';
 import { mountLayer, EMPTY_FC } from '../layers/applyLayer.js';
-import { flowDotsAt, flowPaths, networkToFeatures, resultToFeatures } from '../scenario/simLayers.js';
+import {
+  ROAD_COLOR,
+  ROAD_WIDTH,
+  flowDotsAt,
+  flowPaths,
+  networkToFeatures,
+  resultToFeatures,
+} from '../scenario/simLayers.js';
 
 // Minimal light basemap — OpenStreetMap data as vector tiles via OpenFreeMap
 // (free, no API key). Terrain / satellite are raster fallbacks.
@@ -102,6 +109,15 @@ function restackLayers(map, layerOrder, handles) {
   }
 }
 
+// Route width follows the road class and grows with zoom.
+const byZoom = (scale) => [
+  'interpolate', ['linear'], ['zoom'],
+  6, ['*', 0.55 * scale, ROAD_WIDTH],
+  9, ['*', 1 * scale, ROAD_WIDTH],
+  13, ['*', 2.2 * scale, ROAD_WIDTH],
+];
+const ROUND = { 'line-join': 'round', 'line-cap': 'round' };
+
 function setupSimLayers(map) {
   for (const id of ['sim-net-edges', 'sim-net-nodes', 'sim-impact-edges', 'sim-impact-demand', 'sim-flow-dots']) {
     if (!map.getSource(id)) map.addSource(id, { type: 'geojson', data: EMPTY_FC });
@@ -112,9 +128,10 @@ function setupSimLayers(map) {
     type: 'line',
     source: 'sim-net-edges',
     filter: ['!', ['get', 'closed']],
+    layout: ROUND,
     paint: {
-      'line-color': ['match', ['get', 'mode'], 'rail', '#1e4e6e', '#475569'],
-      'line-width': 1.8,
+      'line-color': ROAD_COLOR,
+      'line-width': byZoom(1),
       'line-opacity': 0.5,
     },
   });
@@ -123,9 +140,10 @@ function setupSimLayers(map) {
     type: 'line',
     source: 'sim-net-edges',
     filter: ['get', 'closed'],
+    layout: ROUND,
     paint: {
       'line-color': '#e7000b',
-      'line-width': 2.2,
+      'line-width': byZoom(1.15),
       'line-opacity': 0.9,
       'line-dasharray': [2, 2],
     },
@@ -145,6 +163,7 @@ function setupSimLayers(map) {
     id: 'sim-impact-edge',
     type: 'line',
     source: 'sim-impact-edges',
+    layout: ROUND,
     paint: {
       'line-color': [
         'case',
@@ -152,7 +171,10 @@ function setupSimLayers(map) {
         ['get', 'saturated'], '#b91c1c',
         ['interpolate', ['linear'], ['get', 'utilization'], 0, '#cbd5e1', 0.8, '#f59e0b', 1, '#ef4444'],
       ],
-      'line-width': ['case', ['get', 'saturated'], 3.5, 2.4],
+      'line-width': ['interpolate', ['linear'], ['zoom'],
+        6, ['*', ['case', ['get', 'saturated'], 0.8, 0.6], ROAD_WIDTH],
+        9, ['*', ['case', ['get', 'saturated'], 1.4, 1.05], ROAD_WIDTH],
+        13, ['*', ['case', ['get', 'saturated'], 2.8, 2.2], ROAD_WIDTH]],
       'line-opacity': ['case', ['get', 'closed'], 0.4, 0.85],
     },
   });
@@ -381,7 +403,7 @@ export default function MapView({
     map.getSource('sim-net-nodes').setData(nodesFC);
     map.getSource('sim-net-edges').setData(edgesFC);
 
-    const { demandFC, edgesFC: impactEdgesFC } = resultToFeatures(simResult, frame);
+    const { demandFC, edgesFC: impactEdgesFC } = resultToFeatures(simResult, frame, simNetwork);
     map.getSource('sim-impact-demand').setData(demandFC);
     map.getSource('sim-impact-edges').setData(impactEdgesFC);
 
@@ -410,7 +432,7 @@ export default function MapView({
 
   // Moving shipments: positions follow the continuous playback clock. While
   // playing, a ~30 fps loop reads clockRef; when paused, draw once per change.
-  const paths = useMemo(() => flowPaths(simResult), [simResult]);
+  const paths = useMemo(() => flowPaths(simResult, simNetwork), [simResult, simNetwork]);
   const frameHour = frame?.hour;
   useEffect(() => {
     const map = mapRef.current;

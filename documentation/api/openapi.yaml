@@ -822,6 +822,73 @@ paths:
                     name: { type: string }
                     description: { type: string }
                     scenario: { $ref: '#/components/schemas/Scenario' }
+  /scenarios:
+    get:
+      tags: [Simulation]
+      summary: The caller's saved scenarios that fit the network
+      x-status: live
+      parameters:
+        - name: selection_id
+          in: query
+          required: false
+          description: 'List only the scenarios whose routes and nodes exist in this selection''s network (default is the built-in network).'
+          schema: { type: string }
+      responses:
+        '200':
+          description: Saved scenarios
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/SavedScenario' }
+    post:
+      tags: [Simulation]
+      summary: Save a named scenario to the caller's account
+      x-status: live
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SavedScenarioInput' }
+      responses:
+        '201':
+          description: Saved
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SavedScenario' }
+        '409': { description: 'scenario_name_taken: the caller already has a scenario with this name' }
+        '422': { description: 'scenario_invalid: disrupts routes or nodes missing from the network' }
+  /scenarios/{scenario_id}:
+    parameters:
+      - name: scenario_id
+        in: path
+        required: true
+        schema: { type: string }
+    put:
+      tags: [Simulation]
+      summary: Replace a saved scenario's name, description and disruptions
+      x-status: live
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SavedScenarioInput' }
+      responses:
+        '200':
+          description: Updated
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SavedScenario' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { description: scenario_name_taken }
+        '422': { description: scenario_invalid }
+    delete:
+      tags: [Simulation]
+      summary: Delete a saved scenario
+      x-status: live
+      responses:
+        '204': { description: Deleted }
+        '404': { $ref: '#/components/responses/NotFound' }
   /simulation/context:
     get:
       tags: [Simulation]
@@ -1639,6 +1706,32 @@ components:
                 properties:
                   id: { type: string }
                   version: { type: integer }
+    SavedScenarioInput:
+      type: object
+      required: [name, scenario]
+      properties:
+        name: { type: string, minLength: 1, maxLength: 200 }
+        description: { type: string, maxLength: 2000 }
+        selection_id: { type: string, description: Check the scenario against this selection's network. }
+        scenario: { $ref: '#/components/schemas/Scenario' }
+    SavedScenario:
+      type: object
+      properties:
+        id: { type: string, example: scn_4a1f9c2e7b10 }
+        name: { type: string }
+        description: { type: string }
+        scenario: { $ref: '#/components/schemas/Scenario' }
+        datasets:
+          type: array
+          description: Datasets selected when it was saved (empty = built-in network)
+          items:
+            type: object
+            properties:
+              id: { type: string }
+              title: { type: string }
+        saved: { type: boolean, enum: [true] }
+        created_at: { type: string, format: date-time }
+        updated_at: { type: string, format: date-time }
     SimulationRun:
       type: object
       properties:
@@ -1659,11 +1752,25 @@ components:
               additionalProperties: { type: string }
         disclaimer: { type: string }
         nodes: { type: array, items: { type: object } }
-        edges: { type: array, items: { type: object } }
+        edges:
+          type: array
+          items:
+            type: object
+            properties:
+              segments:
+                description: Real road path when a dataset supplies one (role route_geometry), in order.
+                type: array
+                items:
+                  type: object
+                  properties:
+                    road_class: { type: string, enum: [motorway, national, regional, county, local] }
+                    road: { type: string, example: E4 }
+                    coords: { type: array, items: { type: array, items: { type: number } } }
     SimulationContext:
       type: object
       properties:
         selection_id: { type: string }
+        road_paths: { type: integer, description: Routes that have a real road path }
         inputs:
           type: object
           additionalProperties:

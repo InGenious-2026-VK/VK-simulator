@@ -3,8 +3,9 @@
     python -m app.load_package                       # the Östergötland milk package
     python -m app.load_package path/to/folder [--private]
 
-Owned by the platform admin (ADMIN_EMAIL). Public unless --private. Does
-nothing if a dataset with the same title already exists.
+Owned by the platform admin (ADMIN_EMAIL). Public unless --private. If a
+dataset with the same title exists, the package is added as a new version when
+it has changed, and nothing happens when it hasn't.
 """
 
 from __future__ import annotations
@@ -31,7 +32,8 @@ def main(argv: list[str]) -> int:
             print(f"No admin account {settings.admin_email}; start the app once first.", file=sys.stderr)
             return 1
         ds = load_package(db, folder, admin, "private" if "--private" in argv else "public")
-        print(f"Loaded {ds.title} as {ds.id}" if ds else "Already loaded; nothing to do.")
+        print(f"Loaded {ds.title} as {ds.id} (version {ds.version})" if ds
+              else "Already loaded and up to date; nothing to do.")
         return 0
     finally:
         db.close()

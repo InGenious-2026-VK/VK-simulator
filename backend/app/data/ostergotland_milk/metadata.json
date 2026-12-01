@@ -25,7 +25,7 @@
   "spatial": {
     "crs": "EPSG:4326",
     "region": "Östergötland",
-    "geometry_type": "point",
+    "geometry_type": "mixed",
     "bbox": [
       14.1,
       57.7,
@@ -293,6 +293,39 @@
         },
         {
           "name": "distance_km",
+          "type": "number",
+          "role": "measure",
+          "unit": "km"
+        }
+      ]
+    },
+    {
+      "name": "route_roads.geojson",
+      "format": "geojson",
+      "description": "Real road path of every route, one line per stretch of road, from OSRM routing on OpenStreetMap data (© OpenStreetMap contributors, ODbL).",
+      "columns": [
+        {
+          "name": "route_id",
+          "type": "string",
+          "role": "id"
+        },
+        {
+          "name": "seq",
+          "type": "integer"
+        },
+        {
+          "name": "road_class",
+          "type": "string",
+          "role": "category",
+          "description": "motorway | national | regional | county | local"
+        },
+        {
+          "name": "road",
+          "type": "string",
+          "role": "name"
+        },
+        {
+          "name": "length_km",
           "type": "number",
           "role": "measure",
           "unit": "km"
@@ -617,6 +650,16 @@
           "capacity_tpd": "capacity_tpd",
           "distance_km": "distance_km"
         }
+      },
+      {
+        "role": "route_geometry",
+        "file": "route_roads.geojson",
+        "mapping": {
+          "route_id": "route_id",
+          "road_class": "road_class",
+          "road": "road",
+          "seq": "seq"
+        }
       }
     ],
     "scenarios": [
@@ -708,7 +751,7 @@
       {
         "id": "milk-winter-storm",
         "name": "Winter storm",
-        "description": "Snowstorm: the E4 north of Linköping and Rv 36 to Motala close, and diesel deliveries are disrupted (−30% road capacity) for six days.",
+        "description": "Snowstorm: the E4 north of Linköping and the road to Motala (väg 1050) close, and diesel deliveries are disrupted (−30% road capacity) for six days.",
         "scenario": {
           "name": "Winter storm",
           "duration_days": 6,

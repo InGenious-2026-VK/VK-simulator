@@ -3,6 +3,7 @@ import MapView from './MapView.jsx';
 import { Badge } from './ui.jsx';
 import { Sparkline, synthSeries } from './charts.jsx';
 import { formatClock } from '../scenario/playback.js';
+import { ROAD_CLASSES } from '../scenario/simLayers.js';
 import {
   IconHand,
   IconMarquee,
@@ -24,7 +25,10 @@ const NODE_KIND = {
   energy: 'Energy / water dependency',
 };
 
-function Legend() {
+// Legend widths (px) per road class, matching ROAD_WIDTH on the map.
+const ROAD_PX = { motorway: 5, national: 4, regional: 3, county: 2.2, local: 1.6 };
+
+function Legend({ roads = false }) {
   const [mini, setMini] = useState(false);
   return (
     <div className={`map-ui map-legend${mini ? ' mini' : ''}`}>
@@ -63,6 +67,16 @@ function Legend() {
           />
           Disrupted link
         </div>
+        {roads && (
+          <div style={{ marginTop: 6, paddingTop: 6, borderTop: '1px solid var(--border)' }}>
+            {ROAD_CLASSES.map(([cls, label]) => (
+              <div className="lg-row" key={cls}>
+                <i className="lg-road" style={{ height: ROAD_PX[cls] }} />
+                {label}
+              </div>
+            ))}
+          </div>
+        )}
       </div>
     </div>
   );
@@ -219,7 +233,7 @@ export default function MapPanel({
         )}
       </div>
 
-      <Legend />
+      <Legend roads={!!simState?.simNetwork?.edges?.some((e) => e.segments?.length)} />
 
       <div className="map-ui map-scale">
         <span className="scalebar" />

@@ -54,6 +54,9 @@ class Edge:
     mode: str
     capacity_tpd: float
     distance_km: float
+    # Real road path, when a dataset supplies one (role "route_geometry"):
+    # [{"road_class": "motorway", "road": "E4", "coords": [[lon, lat], ...]}, ...]
+    segments: list[dict] | None = None
 
 
 @dataclass

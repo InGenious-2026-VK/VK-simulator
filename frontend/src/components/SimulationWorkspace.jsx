@@ -68,12 +68,14 @@ export default function SimulationWorkspace({ selectionId = null, context = null
   const [basemap, setBasemap] = useState('light');
   const [activeModel, setActiveModel] = useState(LIVE_MODEL);
   const [montecarlo, setMontecarlo] = useState(true);
-  const [shock, setShock] = useState({
-    type: 'Rail closure',
-    severity: 0,
-    durationDays: 14,
-    reroute: 'Least cost',
-  });
+  const [shockOpts, setShockOpts] = useState({ type: 'Rail closure', reroute: 'Least cost' });
+  // Severity and duration are views of the scenario itself, so loading a
+  // saved scenario or a preset moves the sliders too.
+  const shock = {
+    ...shockOpts,
+    severity: Math.round((1 - sim.scenario.production) * 100),
+    durationDays: sim.scenario.durationDays,
+  };
 
   const [showNetwork, setShowNetwork] = useState(true);
   const [showImpact, setShowImpact] = useState(true);
@@ -99,12 +101,12 @@ export default function SimulationWorkspace({ selectionId = null, context = null
     }
   }, [order]);
 
-  // Wire the live "Disruption / shock" model to the engine's global knobs.
+  const [notice, setNotice] = useState(null);
   useEffect(() => {
-    sim.setProduction(1 - shock.severity / 100);
-    sim.setDuration(shock.durationDays);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [shock.severity, shock.durationDays]);
+    if (!notice) return undefined;
+    const t = setTimeout(() => setNotice(null), 3500);
+    return () => clearTimeout(t);
+  }, [notice]);
 
   const orderedPlugins = useMemo(
     () => order.map((id) => pluginById.get(id)).filter(Boolean),
@@ -121,7 +123,13 @@ export default function SimulationWorkspace({ selectionId = null, context = null
       return next;
     });
 
-  const patchShock = (fields) => setShock((s) => ({ ...s, ...fields }));
+  // The live "Disruption / shock" model drives the engine's global knobs.
+  const patchShock = (fields) => {
+    const { severity, durationDays, ...rest } = fields;
+    if (severity !== undefined) sim.setProduction(1 - severity / 100);
+    if (durationDays !== undefined) sim.setDuration(durationDays);
+    if (Object.keys(rest).length) setShockOpts((s) => ({ ...s, ...rest }));
+  };
 
   const mode = sim.status === 'loading'
     ? 'running'
@@ -181,20 +189,45 @@ export default function SimulationWorkspace({ selectionId = null, context = null
     URL.revokeObjectURL(url);
   };
 
-  const onCreateScenario = (cfg) => {
+  // Throws on failure (e.g. the name is taken) so the dialog can show it.
+  const onCreateScenario = async ({ name, description, state, run }) => {
+    const created = await sim.saveAs(name, description, state);
     setDialogOpen(false);
     setActiveModel(LIVE_MODEL);
-    patchShock({ severity: cfg.severity, durationDays: cfg.durationDays });
-    setMontecarlo(cfg.monteCarlo);
-    if (cfg.run) {
-      // production shock is region-wide — safe to run immediately
-      setTimeout(() => sim.run(), 60);
+    setNotice(`Saved “${created.name}” to your scenarios`);
+    if (run) {
+      setCompareOpen(false);
+      sim.run({ ...state, presetId: created.id }, created.name);
+    }
+  };
+
+  const activeSaved = sim.saved.find((p) => p.id === sim.scenario.presetId) ?? null;
+  const onSave = async () => {
+    if (!activeSaved) {
+      setDialogOpen(true); // a custom scenario: name it first
+      return;
+    }
+    try {
+      await sim.saveChanges();
+      setNotice(`Saved changes to “${activeSaved.name}”`);
+    } catch (e) {
+      setNotice(`Could not save: ${e.message}`);
+    }
+  };
+  const onDeleteSaved = async () => {
+    if (!activeSaved) return;
+    if (!window.confirm(`Delete the scenario “${activeSaved.name}”? This cannot be undone.`)) return;
+    try {
+      await sim.deleteSaved(activeSaved.id);
+      setNotice(`Deleted “${activeSaved.name}”`);
+    } catch (e) {
+      setNotice(`Could not delete: ${e.message}`);
     }
   };
 
   const scenarioValue = sim.scenario.presetId ?? '';
   const scenarioName =
-    sim.presets.find((p) => p.id === sim.scenario.presetId)?.name ??
+    sim.allScenarios.find((p) => p.id === sim.scenario.presetId)?.name ??
     (sim.disruptionCount ? 'Custom scenario' : 'Baseline 2026');
 
   const workClass = [
@@ -211,7 +244,20 @@ export default function SimulationWorkspace({ selectionId = null, context = null
         scenarioName={scenarioName}
         scenarioValue={scenarioValue}
         presets={sim.presets}
-        onPickScenario={(id) => (id ? sim.applyPreset(id) : sim.clearScenario())}
+        saved={sim.saved}
+        dirty={sim.scenario.dirty}
+        onPickScenario={(id) => {
+          if (
+            sim.scenario.dirty &&
+            !window.confirm('This scenario has unsaved changes. Switch anyway and lose them?')
+          )
+            return;
+          if (id) sim.applyPreset(id);
+          else sim.clearScenario();
+        }}
+        onSave={onSave}
+        canSave={activeSaved ? sim.scenario.dirty : sim.disruptionCount > 0}
+        onDelete={activeSaved ? onDeleteSaved : null}
         runBadge={runBadge}
         running={sim.status === 'loading'}
         canRun={canRun}
@@ -319,9 +365,17 @@ export default function SimulationWorkspace({ selectionId = null, context = null
       <ScenarioDialog
         open={dialogOpen}
         onClose={() => setDialogOpen(false)}
-        presets={sim.presets}
+        current={sim.scenario}
+        scenarios={sim.allScenarios}
+        savedNames={sim.saved.map((p) => p.name)}
         onCreate={onCreateScenario}
       />
+
+      {notice && (
+        <div className="toast" role="status">
+          {notice}
+        </div>
+      )}
     </div>
   );
 }

@@ -6,6 +6,11 @@ simulator, it **replaces the platform's built-in network**: the simulation uses
 only the data in these files.
 
 Regenerate with `python backend/scripts/generate_milk_dataset.py` (deterministic).
+Road paths come from `python backend/scripts/fetch_route_roads.py`, which asks
+an OSRM road router for every route and writes `route_roads.geojson` (only
+missing routes; `--all` fetches all again). Run it after the generator when
+routes change, then run the generator again so route distances use the road
+lengths.
 
 ## What is real and what is not
 
@@ -17,6 +22,7 @@ Regenerate with `python backend/scripts/generate_milk_dataset.py` (deterministic
 | Östergötland cows, farms and milk | **Derived**: national figures × an assumed county share (7.4% of cows, 6.9% of farms) |
 | Monthly patterns | Typical Swedish shape (spring flush, July dip), assumed |
 | Farms, the dairy's capacities, terminals, stores, substations, routes, schedules | **Invented** |
+| Road paths and road distances of the routes | Real roads: OSRM routing on OpenStreetMap data (© OpenStreetMap contributors, ODbL) between the invented sites |
 
 The statistics are approximate: check them against the latest official tables
 before quoting them. They are the constants at the top of the generator
@@ -52,11 +58,16 @@ and do not describe the real plant.
 | `dairy_facilities.csv` | 5 | `processing`: the dairy (processing) and terminals (storage) |
 | `retail_stores.csv` | 79 | `demand`: stores; `fresh_dairy_tpd`, `population_served`, `local_stock_days` |
 | `transport_routes.csv` | 266 | `logistics`: the only links in the network (collection, trunk, backup, import, store delivery) |
+| `route_roads.geojson` | one line per stretch of road | `route_geometry`: the real road path of every route, with `road_class` (motorway, national, regional, county, local) |
 | `delivery_schedule.csv` | 266 | Reference: usual distribution pattern per route (vehicle, trips/week, days, departure, load) |
 | `municipalities.csv` | 13 | Reference: population and demand per municipality |
 | `milk_production_yearly.csv` | 10 | Reference: 2015–2024, Sweden and Östergötland |
 | `milk_consumption_yearly.csv` | 6 | Reference: 2019–2024 per capita and regional totals |
 | `monthly_pattern.csv` | 12 | Reference: seasonal production and consumption |
+
+On the simulation map each route follows its roads, drawn wider for bigger
+roads (E-roads widest, local roads thinnest), and shipments move along them
+during playback.
 
 Route capacities follow the delivery pattern: collection routes can carry
 1.5 times the farm's daily milk, and store deliveries 1.5 times the store's daily sales.
@@ -73,7 +84,7 @@ simulation window when this dataset is selected:
 | E4 closed Linköping–Norrköping (10 days) | The east relies on milk from Stockholm |
 | Diesel shortage (−40%, 14 days) | Every road transport cut |
 | Feed crisis (−60% milk, 21 days) | Farms still produce more than the region needs |
-| Winter storm (6 days) | E4 north and Rv 36 closed, plus −30% road capacity |
+| Winter storm (6 days) | E4 north and the Motala road (väg 1050) closed, plus −30% road capacity |
 
 ## Using it
 
@@ -81,7 +92,8 @@ simulation window when this dataset is selected:
   dataset owned by the admin.
 - **On a server without demo data:**
   `docker compose exec backend python -m app.load_package`.
-- **Or upload it** in the Data Lake: `metadata.json` plus the 11 CSV files.
+- **Or upload it** in the Data Lake: `metadata.json` plus the 11 CSV files and
+  `route_roads.geojson`.
 
 Then select it in the Data Lake → Simulation. The datasets chip shows
 "Dataset network only". The scenarios above appear in the scenario picker.
