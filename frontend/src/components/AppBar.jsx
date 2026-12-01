@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Badge, Button, Select } from './ui.jsx';
-import { IconDownload, IconPlus, IconPlay, IconSave, IconTrash } from './icons.jsx';
+import { IconDownload, IconPlus, IconPlay, IconReport, IconSave, IconTrash } from './icons.jsx';
 import { Brand, UserMenu } from './SiteHeader.jsx';
 
 const ROLE_LABELS = {
@@ -99,6 +99,8 @@ export default function AppBar({
   onSave,
   canSave = false,
   onDelete = null,
+  onReport = null,
+  reportBusy = false,
   runBadge,
   running,
   onNewScenario,
@@ -116,6 +118,7 @@ export default function AppBar({
       group: 'My scenarios',
     })),
     ...presets.map((p) => ({ value: p.id, label: p.name, group: 'Example scenarios' })),
+    ...(saved.length ? [{ value: '__manage__', label: 'Manage my scenarios…', group: ' ' }] : []),
   ];
 
   return (
@@ -126,7 +129,7 @@ export default function AppBar({
       </Link>
       <div className="divider-v" />
 
-      <div className="select run-meta" style={{ maxWidth: 280 }}>
+      <div className="select run-meta study-area" style={{ maxWidth: 280 }}>
         <span className="lbl">Study area</span>
         <span>Östergötland · food system</span>
       </div>
@@ -148,7 +151,7 @@ export default function AppBar({
         title={onDelete ? 'Save changes to this scenario' : 'Save these settings as a named scenario'}
       >
         <IconSave size={14} />
-        {onDelete ? 'Save changes' : 'Save'}
+        {onDelete && canSave ? 'Save changes' : 'Save'}
       </Button>
       {onDelete && (
         <Button size="sm" onClick={onDelete} title="Delete this saved scenario" aria-label="Delete scenario">
@@ -156,15 +159,24 @@ export default function AppBar({
         </Button>
       )}
 
-      <Badge variant="outline" className="mono run-meta">
+      <Badge variant="outline" className="mono run-meta run-badge">
         {runBadge}
       </Badge>
 
       <div className="spacer" />
 
-      <Button size="sm" className="hide-sm" onClick={onExport}>
+      <Button
+        size="sm"
+        variant="outline"
+        onClick={onReport}
+        disabled={!onReport || reportBusy}
+        title={onReport ? 'Download a full PDF report of this run' : 'Run a simulation first'}
+      >
+        <IconReport size={14} />
+        {reportBusy ? 'Preparing…' : 'PDF report'}
+      </Button>
+      <Button size="sm" className="hide-sm" onClick={onExport} title="Export scenario and results (JSON)" aria-label="Export JSON">
         <IconDownload size={14} />
-        Export
       </Button>
       <Button variant="outline" size="sm" onClick={onNewScenario}>
         <IconPlus size={14} />

@@ -216,6 +216,26 @@ export const getSimulationContext = (selectionId) =>
   request(`/simulation/context${qs({ selection_id: selectionId })}`);
 export const listRuns = () => request('/simulations?page_size=10');
 
+/** Download the PDF report of a stored run. */
+export async function downloadReport(runId, scenarioName = 'scenario') {
+  const blob = await request(`/simulations/${runId}/report`);
+  const slug =
+    scenarioName
+      .normalize('NFKD')
+      .replace(/[^\w\s-]/g, '')
+      .trim()
+      .toLowerCase()
+      .replace(/[\s_-]+/g, '-')
+      .slice(0, 50) || 'scenario';
+  const date = new Date().toISOString().slice(0, 10).replace(/-/g, '');
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `foodchainiq-report-${slug}-${date}.pdf`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
 /** The signed-in user's own named scenarios that fit the selection's network. */
 export const listSavedScenarios = (selectionId) =>
   request(`/scenarios${qs({ selection_id: selectionId })}`);

@@ -384,6 +384,13 @@ a:hover {
 .simpanel.collapsed .sim-body {
   display: none;
 }
+/* the static "Study area" label gives way first when the top bar runs out of room */
+@media (max-width: 1600px) {
+  .appbar .study-area,
+  .appbar .run-badge {
+    display: none !important;
+  }
+}
 @media (max-width: 1180px) {
   .run-meta {
     display: none !important;
@@ -1486,4 +1493,64 @@ table.rank td.num {
   color: var(--background);
   font-size: 12.5px;
   box-shadow: var(--shadow-lg);
+}
+
+.btn-destructive {
+  background: var(--destructive);
+  color: #fff;
+  border-color: var(--destructive);
+}
+.btn-destructive:hover:not(:disabled) {
+  filter: brightness(0.92);
+}
+
+/* My scenarios (manage dialog) */
+.scn-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.scn-list li {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  padding: 10px 12px;
+}
+.scn-list li.on {
+  border-color: var(--primary);
+  background: var(--accent);
+}
+.scn-main {
+  min-width: 0;
+  font-size: 12.5px;
+}
+.scn-main p {
+  margin: 3px 0;
+  color: var(--muted-foreground);
+  font-size: 12px;
+}
+.scn-tag {
+  margin-left: 8px;
+  font-size: 10.5px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--primary);
+  color: var(--primary-foreground, #fff);
+}
+.scn-actions {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  flex-shrink: 0;
+}
+@media (max-width: 560px) {
+  .scn-list li {
+    flex-direction: column;
+    align-items: stretch;
+  }
 }

@@ -6,6 +6,8 @@ import MapPanel from './MapPanel.jsx';
 import ResultsPanel from './ResultsPanel.jsx';
 import TimelineBar from './TimelineBar.jsx';
 import ScenarioDialog from './ScenarioDialog.jsx';
+import ManageScenariosDialog from './ManageScenariosDialog.jsx';
+import { downloadReport } from '../api/client.js';
 import { useSimulation } from '../scenario/useSimulation.js';
 import { usePlayback } from '../scenario/usePlayback.js';
 import { frameAt } from '../scenario/playback.js';
@@ -86,6 +88,8 @@ export default function SimulationWorkspace({ selectionId = null, context = null
   const [focus, setFocus] = useState(false);
   const [compareOpen, setCompareOpen] = useState(false);
   const [dialogOpen, setDialogOpen] = useState(false);
+  const [manageOpen, setManageOpen] = useState(false);
+  const [reportBusy, setReportBusy] = useState(false);
 
   // Open the timeline when a run completes, so it can be played back.
   useEffect(() => {
@@ -164,14 +168,15 @@ export default function SimulationWorkspace({ selectionId = null, context = null
   useEffect(() => {
     const onKey = (e) => {
       if (e.key !== 'Escape') return;
-      if (dialogOpen) setDialogOpen(false);
+      if (manageOpen) setManageOpen(false);
+      else if (dialogOpen) setDialogOpen(false);
       else if (compareOpen) setCompareOpen(false);
       else if (focus) toggleFocus();
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [dialogOpen, compareOpen, focus]);
+  }, [dialogOpen, manageOpen, compareOpen, focus]);
 
   const onExport = () => {
     const payload = {
@@ -214,6 +219,19 @@ export default function SimulationWorkspace({ selectionId = null, context = null
       setNotice(`Could not save: ${e.message}`);
     }
   };
+  const onReport = async () => {
+    if (!sim.result?.run_id) return;
+    setReportBusy(true);
+    setNotice('Preparing the PDF report…');
+    try {
+      await downloadReport(sim.result.run_id, sim.result.scenario_name);
+      setNotice('Report downloaded');
+    } catch (e) {
+      setNotice(`Could not create the report: ${e.message}`);
+    } finally {
+      setReportBusy(false);
+    }
+  };
   const onDeleteSaved = async () => {
     if (!activeSaved) return;
     if (!window.confirm(`Delete the scenario “${activeSaved.name}”? This cannot be undone.`)) return;
@@ -247,6 +265,10 @@ export default function SimulationWorkspace({ selectionId = null, context = null
         saved={sim.saved}
         dirty={sim.scenario.dirty}
         onPickScenario={(id) => {
+          if (id === '__manage__') {
+            setManageOpen(true);
+            return;
+          }
           if (
             sim.scenario.dirty &&
             !window.confirm('This scenario has unsaved changes. Switch anyway and lose them?')
@@ -258,6 +280,8 @@ export default function SimulationWorkspace({ selectionId = null, context = null
         onSave={onSave}
         canSave={activeSaved ? sim.scenario.dirty : sim.disruptionCount > 0}
         onDelete={activeSaved ? onDeleteSaved : null}
+        onReport={sim.result?.run_id ? onReport : null}
+        reportBusy={reportBusy}
         runBadge={runBadge}
         running={sim.status === 'loading'}
         canRun={canRun}
@@ -351,6 +375,7 @@ export default function SimulationWorkspace({ selectionId = null, context = null
           onExitCompare={() => setCompareOpen(false)}
           onCollapse={() => setPanel('right')}
           onExport={onExport}
+          onReport={sim.result?.run_id ? onReport : null}
         />
       </div>
 
@@ -369,6 +394,27 @@ export default function SimulationWorkspace({ selectionId = null, context = null
         scenarios={sim.allScenarios}
         savedNames={sim.saved.map((p) => p.name)}
         onCreate={onCreateScenario}
+      />
+
+      <ManageScenariosDialog
+        open={manageOpen}
+        onClose={() => setManageOpen(false)}
+        saved={sim.saved}
+        activeId={sim.scenario.presetId}
+        onLoad={(id) => {
+          if (
+            sim.scenario.dirty &&
+            id !== sim.scenario.presetId &&
+            !window.confirm('This scenario has unsaved changes. Switch anyway and lose them?')
+          )
+            return;
+          sim.applyPreset(id);
+          setManageOpen(false);
+        }}
+        onDelete={async (id, name) => {
+          await sim.deleteSaved(id);
+          setNotice(`Deleted “${name}”`);
+        }}
       />
 
       {notice && (
