@@ -944,6 +944,23 @@ paths:
                       items:
                         type: array
                         items: { $ref: '#/components/schemas/SimulationRun' }
+  /simulations/{run_id}/report:
+    get:
+      tags: [Simulation]
+      summary: The run as a PDF report (owner or admin)
+      x-status: live
+      parameters:
+        - name: run_id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: PDF report
+          content:
+            application/pdf:
+              schema: { type: string, format: binary }
+        '404': { $ref: '#/components/responses/NotFound' }
   /simulations/{run_id}:
     parameters:
       - name: run_id

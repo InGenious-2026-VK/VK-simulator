@@ -18,7 +18,7 @@ import {
   synthSeries,
 } from './charts.jsx';
 import { COMMODITY_LEGEND, COMPARE_INDICATORS } from '../data/workspaceMock.js';
-import { listRuns } from '../api/client.js';
+import { downloadReport, listRuns } from '../api/client.js';
 import { SEVERITY_COLOR, SEVERITY_LABEL } from '../scenario/severity.js';
 import { formatClock, townAt } from '../scenario/playback.js';
 
@@ -534,6 +534,16 @@ function RecentRuns() {
               <td className="num mono" style={{ color: 'var(--muted-foreground)' }}>
                 {r.summary?.pct_demand_met != null ? `${r.summary.pct_demand_met}%` : ''}
               </td>
+              <td className="num">
+                <button
+                  className="btn btn-ghost btn-sm"
+                  title="Download the PDF report of this run"
+                  aria-label={`PDF report of ${r.scenario?.name || 'this run'}`}
+                  onClick={() => downloadReport(r.run_id, r.scenario?.name || 'scenario').catch(() => {})}
+                >
+                  PDF
+                </button>
+              </td>
             </tr>
           ))}
         </tbody>
@@ -553,6 +563,7 @@ export default function ResultsPanel({
   onExitCompare,
   onCollapse,
   onExport,
+  onReport = null,
 }) {
   return (
     <aside className="panel panel-right">
@@ -579,6 +590,11 @@ export default function ResultsPanel({
         <div className="phead">
           <h3>Results</h3>
           <div className="spacer" />
+          {mode === 'results' && onReport && (
+            <Button size="sm" variant="outline" onClick={onReport} title="Download a full PDF report of this run">
+              PDF report
+            </Button>
+          )}
           {mode === 'results' && (
             <Button size="sm" onClick={onCompare}>
               Compare

@@ -205,6 +205,21 @@ def list_runs(paging=Depends(page_params), user: User = Depends(current_user),
     return paginate(db, q, paging, _run_summary)
 
 
+@router.get("/simulations/{run_id}/report", tags=["Simulation"])
+def run_report(run_id: str, user: User = Depends(current_user), db: Session = Depends(get_db)) -> Response:
+    """The run as a PDF report: data basis, scenario, maps, results and comparisons."""
+    from ..report import build_report, report_filename
+
+    r = db.get(SimulationRun, run_id)
+    if r is None or (r.user_id != user.id and user.role != "admin") or not r.result:
+        raise not_found("run", run_id)
+    pdf = build_report(db, user, r)
+    audit(db, user, "simulation.report", run_id=r.id)
+    db.commit()
+    return Response(pdf, media_type="application/pdf",
+                    headers={"Content-Disposition": f'attachment; filename="{report_filename(r)}"'})
+
+
 @router.get("/simulations/{run_id}")
 def get_run(run_id: str, user: User = Depends(current_user), db: Session = Depends(get_db)) -> dict:
     r = db.get(SimulationRun, run_id)

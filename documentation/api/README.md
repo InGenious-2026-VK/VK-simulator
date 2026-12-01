@@ -547,6 +547,21 @@ scenarios shipped in the selected datasets' metadata (`simulation.scenarios`)
 whose nodes and routes exist in that network, followed by the built-in presets
 that fit it. Built-in presets are left out when the network is standalone (see §9.1).
 
+### `GET /simulations/{run_id}/report`
+The run as a PDF report (`application/pdf`, downloaded as
+`foodchainiq-report-<scenario>-<date>.pdf`), for the run's owner or an admin.
+A cover page with the FoodChainIQ logo, generated date, user, data and headline
+figures, then header and footer (logo, report and scenario name, generated
+time, run id, page x of y) on every page, and these sections: executive
+summary with key findings; the scenario's disruptions; the data basis (each
+dataset's description, details and files, the simulated network, where each
+input came from, and the dataset charts from the Visualization window); a
+network map on the real roads; results (impact map, day-by-day charts and
+table, most affected places, closed and congested routes); comparisons with
+the same network undisrupted and with the user's other runs on the same data;
+method and assumptions. The data is rebuilt from the run's pinned dataset
+versions; datasets the user can no longer see are left out and named.
+
 ### Saved scenarios: `GET` · `POST /scenarios`, `PUT` · `DELETE /scenarios/{id}`
 A signed-in user's own named scenarios, stored with the account so they are
 there at the next sign-in. They are private to the user.
@@ -785,6 +800,7 @@ Audit actions: `login`, `dataset.upload`, `dataset.update`,
 | GET | `/simulation/context` | 4 Simulation |
 | POST | `/simulate` | 4 Simulation |
 | GET | `/simulations` · `/simulations/{run_id}` | 4 Simulation |
+| GET | `/simulations/{run_id}/report` | 4 Simulation (PDF) |
 | * | `/admin/...` | Admin |
 
 ---
