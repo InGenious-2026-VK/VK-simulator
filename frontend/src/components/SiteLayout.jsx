@@ -16,6 +16,7 @@ const HomeIcon = () => (
 const NAV = [
   { to: '/', label: 'Home', end: true, icon: HomeIcon },
   { to: '/about', label: 'About us' },
+  { to: '/pricing', label: 'Pricing' },
   { to: '/contact', label: 'Contact' },
 ];
 
@@ -89,7 +90,6 @@ export default function SiteLayout({ children }) {
                 {n.label}
               </NavLink>
             ))}
-            <Link to="/pricing">Pricing</Link>
             <div className="mk-mobile-actions">{actions}</div>
           </div>
         )}
