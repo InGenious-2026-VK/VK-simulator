@@ -185,6 +185,11 @@ outside. `ufw` (step 2) already blocks it unless you allowed it, but Docker
 can bypass `ufw` for published ports. To be safe, set
 `APP_PORT=127.0.0.1:8080` in `.env`.
 
+## Monitoring
+
+Grafana dashboards for app logs, user access, server and database at
+`admin.foodchainiq.se`: see [monitoring.md](monitoring.md).
+
 ## Rollback
 
 On the droplet:

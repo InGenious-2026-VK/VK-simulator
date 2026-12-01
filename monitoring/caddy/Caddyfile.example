@@ -1,0 +1,45 @@
+# /etc/caddy/Caddyfile on the droplet: the app plus the monitoring dashboards.
+#
+# Both names use the Cloudflare Origin Certificate (it covers foodchainiq.se
+# and *.foodchainiq.se by default). Cloudflare SSL/TLS mode: Full (strict).
+# Check the file with `caddy validate --config /etc/caddy/Caddyfile`, then
+# `systemctl reload caddy`.
+
+# Shared access log (JSON), read by Grafana Alloy for the "Edge access log"
+# panel. Rotated by Caddy.
+(access_log) {
+	log {
+		output file /var/log/caddy/access.log {
+			roll_size 50MiB
+			roll_keep 5
+		}
+		format json
+	}
+}
+
+foodchainiq.se {
+	tls /etc/caddy/origin.pem /etc/caddy/origin-key.pem
+	import access_log
+	request_body {
+		max_size 2GB
+	}
+	reverse_proxy 127.0.0.1:8080
+}
+
+www.foodchainiq.se {
+	tls /etc/caddy/origin.pem /etc/caddy/origin-key.pem
+	redir https://foodchainiq.se{uri} permanent
+}
+
+# Grafana: dashboards for logs, user access, server and database.
+admin.foodchainiq.se {
+	tls /etc/caddy/origin.pem /etc/caddy/origin-key.pem
+	import access_log
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Frame-Options "DENY"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "same-origin"
+	}
+	reverse_proxy 127.0.0.1:3000
+}

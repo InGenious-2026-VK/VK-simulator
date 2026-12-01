@@ -15,6 +15,7 @@ from ..db import get_db
 from ..errors import ApiError, not_found
 from ..models import Preset, Scenario, SimulationResult
 from ..network import Network, load_network
+from ..observability import REPORTS, SIM_SECONDS, SIMULATIONS
 from ..orm import SavedScenario, SimulationRun, User, now
 from ..presets import PRESETS
 from ..security import current_user, optional_user
@@ -171,7 +172,9 @@ def run_simulation(scenario: Scenario, user: User | None = Depends(optional_user
         inputs = {"selection_id": scenario.selection_id, "datasets": ctx["datasets"]}
     else:
         net = load_network()
-    result = simulate(scenario, net)
+    with SIM_SECONDS.time():
+        result = simulate(scenario, net)
+    SIMULATIONS.labels("selection" if scenario.selection_id else "baseline").inc()
     result.inputs = inputs
     if user is not None:
         run = SimulationRun(user_id=user.id, selection_id=scenario.selection_id,
@@ -214,6 +217,7 @@ def run_report(run_id: str, user: User = Depends(current_user), db: Session = De
     if r is None or (r.user_id != user.id and user.role != "admin") or not r.result:
         raise not_found("run", run_id)
     pdf = build_report(db, user, r)
+    REPORTS.inc()
     audit(db, user, "simulation.report", run_id=r.id)
     db.commit()
     return Response(pdf, media_type="application/pdf",

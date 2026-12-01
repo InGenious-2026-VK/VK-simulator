@@ -18,7 +18,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from . import errors
+from . import errors, observability
 from .config import settings
 from .db import SessionLocal, init_db
 from .routers import (
@@ -62,6 +62,7 @@ app = FastAPI(
     lifespan=lifespan,
 )
 errors.install(app)
+observability.install(app)
 
 app.add_middleware(
     CORSMiddleware,

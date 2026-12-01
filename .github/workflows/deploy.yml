@@ -89,6 +89,10 @@ jobs:
             git fetch --prune origin main
             git checkout --force "$SHA"
             docker compose up -d --build --remove-orphans
+            # Monitoring on (COMPOSE_PROFILES=monitoring in .env): reload changed configs.
+            if docker compose ps --services | grep -qx prometheus; then
+              docker compose restart prometheus alloy || echo "Monitoring reload failed (app is deployed)"
+            fi
             docker image prune -f
             # Wait for the app to answer through nginx.
             PORT=$(grep -E '^APP_PORT=' .env 2>/dev/null | cut -d= -f2 || true)
