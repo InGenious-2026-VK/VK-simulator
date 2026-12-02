@@ -1554,3 +1554,53 @@ table.rank td.num {
     align-items: stretch;
   }
 }
+
+/* Scenario comparison (A = current run, B = another stored run) */
+.cmp-pick {
+  display: grid;
+  gap: 6px;
+}
+.cmp-run {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  border: 1px solid var(--input);
+  border-radius: var(--r-sm);
+  padding: 5px 8px;
+  font-size: 12px;
+}
+.cmp-tag {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  font-size: 10.5px;
+  font-weight: 700;
+}
+.cmp-tag.a {
+  background: #1e4e6e;
+}
+.cmp-tag.b {
+  background: #f97316;
+}
+.cmp-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cmp-name.muted {
+  color: var(--muted-foreground);
+}
+.cmp-select {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}

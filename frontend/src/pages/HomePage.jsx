@@ -104,7 +104,7 @@ function DemoDialog({ onClose, onTry }) {
         </div>
       ) : (
         <div className="demo-video">
-          <video src={url} controls autoPlay playsInline />
+          <video src={url} poster="/media/foodchainiq-demo-poster.jpg" controls autoPlay playsInline preload="metadata" />
         </div>
       )}
       <div className="modal-foot">

@@ -215,6 +215,7 @@ export const getPresets = (selectionId) => request(`/presets${qs({ selection_id:
 export const getSimulationContext = (selectionId) =>
   request(`/simulation/context${qs({ selection_id: selectionId })}`);
 export const listRuns = () => request('/simulations?page_size=10');
+export const getRun = (runId) => request(`/simulations/${runId}`);
 
 /** Download the PDF report of a stored run. */
 export async function downloadReport(runId, scenarioName = 'scenario') {
