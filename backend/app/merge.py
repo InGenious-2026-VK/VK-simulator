@@ -366,7 +366,9 @@ def build(db: Session, items: list[dict]) -> tuple[Network, dict]:
     parts = []
     for n, (ds, version, vrow) in enumerate(resolved):
         sim = vrow.meta.get("simulation") or {}
-        used.append({"id": ds.id, "version": version, "title": ds.title})
+        # role feeds the dataset quality scores (app/scores.py): "reference" = map only
+        used.append({"id": ds.id, "version": version, "title": ds.title,
+                     "role": sim.get("role") or "reference"})
         roles = [r for r, _ in _parts(vrow)]
         if (vrow.summary or {}).get("has_geometry"):
             map_layers.append({"dataset_id": ds.id, "title": ds.title,

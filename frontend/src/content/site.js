@@ -13,5 +13,5 @@ export const SITE = {
   // Product demonstration on the home page. Set to an .mp4 file URL or a
   // YouTube/Vimeo *embed* URL and the preview image becomes clickable and
   // plays it in a popup. While empty, the image is a still preview.
-  demoVideoUrl: '',
+  demoVideoUrl: '/media/foodchainiq-demo.mp4',
 };

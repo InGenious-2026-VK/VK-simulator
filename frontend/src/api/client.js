@@ -215,6 +215,7 @@ export const getPresets = (selectionId) => request(`/presets${qs({ selection_id:
 export const getSimulationContext = (selectionId) =>
   request(`/simulation/context${qs({ selection_id: selectionId })}`);
 export const listRuns = () => request('/simulations?page_size=10');
+export const getRun = (runId) => request(`/simulations/${runId}`);
 
 /** Download the PDF report of a stored run. */
 export async function downloadReport(runId, scenarioName = 'scenario') {
@@ -243,6 +244,15 @@ export const listSavedScenarios = (selectionId) =>
 export const createSavedScenario = (body) => request('/scenarios', { method: 'POST', body });
 export const updateSavedScenario = (id, body) => request(`/scenarios/${id}`, { method: 'PUT', body });
 export const deleteSavedScenario = (id) => request(`/scenarios/${id}`, { method: 'DELETE' });
+
+/**
+ * Rate a stored run. The rating counts toward the feedback score of every
+ * dataset the run used.
+ * @param {string} runId
+ * @param {'up' | 'meh' | 'down' | null} rating  null removes the rating
+ */
+export const rateRun = (runId, rating) =>
+  request(`/simulations/${encodeURIComponent(runId)}/feedback`, { method: 'PUT', body: { rating } });
 
 /**
  * Run a scenario.
