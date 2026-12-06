@@ -196,7 +196,7 @@ export default function LayersPanel({
                     <IconCheck size={10} />
                   </span>
                   <span className="sw" style={{ background: 'var(--c3)' }} />
-                  <span className="nm">Supply network (flow lines)</span>
+                  <span className="nm">Supply network (sites & routes)</span>
                 </div>
                 {showNetwork && (
                   <div className="layer-opacity">

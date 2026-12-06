@@ -14,11 +14,9 @@ import {
   Sankey,
   Radar,
   Histogram,
-  DivergingBars,
-  synthSeries,
 } from './charts.jsx';
-import { COMMODITY_LEGEND, COMPARE_INDICATORS } from '../data/workspaceMock.js';
-import { listRuns, rateRun } from '../api/client.js';
+import { COMMODITY_LEGEND } from '../data/workspaceMock.js';
+import { downloadReport, getRun, listRuns, rateRun } from '../api/client.js';
 import { SEVERITY_COLOR, SEVERITY_LABEL } from '../scenario/severity.js';
 import { formatClock, townAt } from '../scenario/playback.js';
 
@@ -279,14 +277,14 @@ function Results({ result, frame }) {
 
       <div className="rsection">
         <div className="rhead">
-          <h4>Municipalities</h4>
+          <h4>Most affected</h4>
           <div className="spacer" />
           <span className="meta mono">{frame && !frame.atEnd ? `at ${when}` : 'end of run'}</span>
         </div>
         <table className="rank">
           <thead>
             <tr>
-              <th>Municipality</th>
+              <th>Demand point</th>
               <th className="num">Without food</th>
               <th className="num">Buffer left</th>
             </tr>
@@ -326,12 +324,80 @@ function Results({ result, frame }) {
 }
 
 /* ---------------- compare A/B ---------------- */
+const sameData = (a, b) =>
+  JSON.stringify((a?.datasets ?? []).map((d) => d.id).sort()) ===
+  JSON.stringify((b?.datasets ?? []).map((d) => d.id).sort());
+
+function runFigures(r) {
+  const s = r?.region_summary ?? {};
+  const tl = r?.timeline ?? [];
+  return {
+    met: s.pct_demand_met ?? null,
+    unmet: s.total_unmet_tpd ?? null,
+    areas: s.people_affected ?? null,
+    peak: tl.length ? Math.max(...tl.map((p) => p.people_affected)) : null,
+    buffers: tl.length ? tl[tl.length - 1].buffer_reserve_pct : null,
+    fail: s.first_buffer_failure_day ?? null,
+    worst: s.worst_area ?? '–',
+  };
+}
+
+const fmtN = (v, d = 0) => (v == null ? '–' : Number(v).toLocaleString('sv-SE', { maximumFractionDigits: d }));
+
+// [label, key, digits, unit, higher is better]
+const COMPARE_ROWS = [
+  ['Demand met', 'met', 1, '%', true],
+  ['Shortfall', 'unmet', 1, ' t/d', false],
+  ['People in under-supplied areas', 'areas', 0, '', false],
+  ['Peak people without food', 'peak', 0, '', false],
+  ['Buffers left at end', 'buffers', 0, '%', true],
+];
+
+/** The current run (A) against another stored run on the same data (B). */
 function Compare({ onExit, result }) {
-  const rankBase = (result?.nodes ?? [])
-    .filter((n) => n.type === 'demand')
-    .map((n) => ({ name: n.name, suff: 1 - (n.unmet_fraction ?? 0) }))
-    .sort((a, b) => a.suff - b.suff)
-    .slice(0, 6);
+  const [runs, setRuns] = useState(null);
+  const [bId, setBId] = useState('');
+  const [b, setB] = useState(null);
+
+  useEffect(() => {
+    listRuns()
+      .then((d) => {
+        const other = d.items.filter((r) => r.run_id !== result?.run_id && sameData(r.inputs, result?.inputs));
+        setRuns(other);
+        if (other.length) setBId(other[0].run_id);
+      })
+      .catch(() => setRuns([]));
+  }, [result]);
+
+  useEffect(() => {
+    if (!bId) return undefined;
+    let alive = true;
+    getRun(bId)
+      .then((r) => alive && setB(r.result))
+      .catch(() => alive && setB(null));
+    return () => {
+      alive = false;
+    };
+  }, [bId]);
+
+  const A = runFigures(result);
+  const B = b ? runFigures(b) : null;
+  const n = Math.max(result?.timeline?.length ?? 0, b?.timeline?.length ?? 0);
+  const pad = (tl) => {
+    const v = (tl ?? []).map((p) => p.people_affected);
+    while (v.length < n) v.push(v.length ? v[v.length - 1] : 0);
+    return v;
+  };
+  const towns = useMemo(() => {
+    if (!b) return [];
+    const bBy = new Map((b.nodes ?? []).map((x) => [x.id, x]));
+    return (result?.nodes ?? [])
+      .filter((x) => x.type === 'demand' && bBy.has(x.id))
+      .map((x) => ({ name: x.name, a: 1 - (x.unmet_fraction ?? 0), b: 1 - (bBy.get(x.id).unmet_fraction ?? 0) }))
+      .filter((r) => Math.abs(r.a - r.b) > 0.005)
+      .sort((p, q) => Math.abs(q.a - q.b) - Math.abs(p.a - p.b))
+      .slice(0, 6);
+  }, [b, result]);
 
   return (
     <>
@@ -343,100 +409,123 @@ function Compare({ onExit, result }) {
             Exit
           </Button>
         </div>
-        <div style={{ display: 'flex', gap: 8 }}>
-          <div className="select" style={{ flex: 1, height: 30 }}>
-            <span className="lbl" style={{ color: '#1e4e6e' }}>
-              A
-            </span>
-            <span style={{ fontSize: 11.5 }}>Current run</span>
+        <div className="cmp-pick">
+          <div className="cmp-run">
+            <span className="cmp-tag a">A</span>
+            <span className="cmp-name">{result?.scenario_name || 'Current run'}</span>
           </div>
-          <div className="select" style={{ flex: 1, height: 30 }}>
-            <span className="lbl" style={{ color: '#f97316' }}>
-              B
-            </span>
-            <span style={{ fontSize: 11.5 }}>S-02 Local sourcing</span>
+          <div className="cmp-run">
+            <span className="cmp-tag b">B</span>
+            {runs && runs.length > 0 ? (
+              <select
+                className="cmp-select"
+                value={bId}
+                onChange={(e) => setBId(e.target.value)}
+                aria-label="Run to compare with"
+              >
+                {runs.map((r) => (
+                  <option key={r.run_id} value={r.run_id}>
+                    {(r.scenario?.name || 'Custom scenario') + ' · ' + ago(r.created_at)}
+                  </option>
+                ))}
+              </select>
+            ) : (
+              <span className="cmp-name muted">{runs ? 'No other run on this data yet' : 'Loading…'}</span>
+            )}
           </div>
         </div>
-        <Badge variant="warn" style={{ marginTop: 8 }}>
-          Comparison figures are illustrative
-        </Badge>
       </div>
 
-      <div className="rsection">
-        <table className="rank">
-          <thead>
-            <tr>
-              <th>Indicator</th>
-              <th className="num" style={{ color: '#1e4e6e' }}>
-                A
-              </th>
-              <th className="num" style={{ color: '#f97316' }}>
-                B
-              </th>
-              <th className="num">Δ</th>
-            </tr>
-          </thead>
-          <tbody>
-            {COMPARE_INDICATORS.map(([k, a, b, d, good]) => (
-              <tr key={k}>
-                <td>{k}</td>
-                <td className="num mono">{a}</td>
-                <td className="num mono">{b}</td>
-                <td className={`num mono ${good ? 'up' : 'down'}`}>{d}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-
-      <div className="rsection">
-        <ChartBox
-          title="Self-sufficiency trajectory"
-          meta="% · sample"
-          legend={[
-            ['A · current', '#1e4e6e'],
-            ['B · S-02', '#f97316'],
-          ]}
-        >
-          <LineChart
-            shock={null}
-            series={[
-              { d: synthSeries(24, 48, -0.35, true, 4), c: '#1e4e6e', band: true },
-              { d: synthSeries(24, 50, 0.42, false, 8), c: '#f97316', w: 1.8 },
-            ]}
-          />
-        </ChartBox>
-      </div>
-
-      <div className="rsection">
-        <ChartBox title="Divergence by commodity" meta="B − A, % · sample">
-          <DivergingBars />
-        </ChartBox>
-      </div>
-
-      {rankBase.length > 0 && (
-        <div className="rsection">
-          <div className="rhead">
-            <h4>Where they differ most</h4>
-          </div>
-          <table className="rank">
-            <thead>
-              <tr>
-                <th>Municipality</th>
-                <th className="num">A</th>
-                <th className="num">B</th>
-              </tr>
-            </thead>
-            <tbody>
-              {rankBase.map((r) => (
-                <tr key={r.name}>
-                  <td>{r.name}</td>
-                  <td className="num mono">{r.suff.toFixed(2)}</td>
-                  <td className="num mono up">{Math.min(0.98, r.suff + 0.14).toFixed(2)}</td>
+      {B && (
+        <>
+          <div className="rsection">
+            <table className="rank">
+              <thead>
+                <tr>
+                  <th>Indicator</th>
+                  <th className="num" style={{ color: '#1e4e6e' }}>A</th>
+                  <th className="num" style={{ color: '#f97316' }}>B</th>
+                  <th className="num">B − A</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {COMPARE_ROWS.map(([label, key, digits, unit, higherBetter]) => {
+                  const d = A[key] != null && B[key] != null ? B[key] - A[key] : null;
+                  const better = d == null || Math.abs(d) < 1e-9 ? null : higherBetter ? d > 0 : d < 0;
+                  return (
+                    <tr key={key}>
+                      <td>{label}</td>
+                      <td className="num mono">{fmtN(A[key], digits)}{A[key] != null ? unit : ''}</td>
+                      <td className="num mono">{fmtN(B[key], digits)}{B[key] != null ? unit : ''}</td>
+                      <td className={`num mono ${better === null ? '' : better ? 'up' : 'down'}`}>
+                        {d == null ? '–' : `${d > 0 ? '+' : ''}${fmtN(d, digits)}`}
+                      </td>
+                    </tr>
+                  );
+                })}
+                <tr>
+                  <td>First buffer runs out</td>
+                  <td className="num mono">{A.fail ? `day ${A.fail}` : 'never'}</td>
+                  <td className="num mono">{B.fail ? `day ${B.fail}` : 'never'}</td>
+                  <td />
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          {n > 0 && (
+            <div className="rsection">
+              <ChartBox
+                title="People without food, day by day"
+                meta="after local buffers"
+                legend={[
+                  ['A', '#1e4e6e'],
+                  ['B', '#f97316'],
+                ]}
+              >
+                <LineChart
+                  shock={null}
+                  series={[
+                    { d: pad(result?.timeline), c: '#1e4e6e', band: true },
+                    { d: pad(b?.timeline), c: '#f97316', w: 1.8 },
+                  ]}
+                />
+              </ChartBox>
+            </div>
+          )}
+
+          {towns.length > 0 && (
+            <div className="rsection">
+              <div className="rhead">
+                <h4>Where they differ most</h4>
+              </div>
+              <table className="rank">
+                <thead>
+                  <tr>
+                    <th>Demand point</th>
+                    <th className="num">A met</th>
+                    <th className="num">B met</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {towns.map((r) => (
+                    <tr key={r.name}>
+                      <td>{r.name}</td>
+                      <td className="num mono">{Math.round(r.a * 100)}%</td>
+                      <td className={`num mono ${r.b > r.a ? 'up' : 'down'}`}>{Math.round(r.b * 100)}%</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </>
+      )}
+      {runs && runs.length === 0 && (
+        <div className="rsection">
+          <p style={{ fontSize: 12, color: 'var(--muted-foreground)', margin: 0 }}>
+            Run another scenario on the same data, then compare the two here.
+          </p>
         </div>
       )}
     </>
@@ -546,7 +635,7 @@ function Idle({ onRun, network, error }) {
             v={network ? Math.round(network.nodes.filter((n) => n.type === 'demand').reduce((a, n) => a + (n.demand_tpd || 0), 0)) : '—'}
             unit="t/d"
           />
-          <Kpi k="Municipalities" v={network ? network.nodes.filter((n) => n.type === 'demand').length : '—'} />
+          <Kpi k="Demand points" v={network ? network.nodes.filter((n) => n.type === 'demand').length : '—'} />
         </div>
       </div>
       <RecentRuns />
@@ -592,7 +681,17 @@ function RecentRuns() {
                 {r.summary?.pct_demand_met != null ? `${r.summary.pct_demand_met}%` : ''}
               </td>
               <td className="num">
-                {r.inputs?.datasets?.length > 0 && <RateRun runId={r.run_id} initial={r.feedback ?? null} small />}
+                <div className="run-actions">
+                  {r.inputs?.datasets?.length > 0 && <RateRun runId={r.run_id} initial={r.feedback ?? null} small />}
+                  <button
+                    className="btn btn-ghost btn-sm"
+                    title="Download the PDF report of this run"
+                    aria-label={`PDF report of ${r.scenario?.name || 'this run'}`}
+                    onClick={() => downloadReport(r.run_id, r.scenario?.name || 'scenario').catch(() => {})}
+                  >
+                    PDF
+                  </button>
+                </div>
               </td>
             </tr>
           ))}
@@ -613,6 +712,7 @@ export default function ResultsPanel({
   onExitCompare,
   onCollapse,
   onExport,
+  onReport = null,
 }) {
   return (
     <aside className="panel panel-right">
@@ -639,6 +739,11 @@ export default function ResultsPanel({
         <div className="phead">
           <h3>Results</h3>
           <div className="spacer" />
+          {mode === 'results' && onReport && (
+            <Button size="sm" variant="outline" onClick={onReport} title="Download a full PDF report of this run">
+              PDF report
+            </Button>
+          )}
           {mode === 'results' && (
             <Button size="sm" onClick={onCompare}>
               Compare

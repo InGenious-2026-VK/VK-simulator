@@ -14,6 +14,15 @@
 # run.bat, which run `docker compose up -d db`) can use it; set DB_PORT to move
 # it. Put a TLS-terminating proxy in front of `web` for internet-facing use and
 # set COOKIE_SECURE=true.
+#
+# Monitoring (profile "monitoring", on when .env has COMPOSE_PROFILES=monitoring;
+# see documentation/monitoring.md):
+#   grafana            dashboards, published on 127.0.0.1:3000 for admin.<domain>
+#   prometheus         metrics store (backend, server, containers, database)
+#   loki + alloy       logs of every container and the Caddy access log
+#   node-exporter      server CPU, memory, disk, load
+#   cadvisor           per-container CPU, memory, network
+#   postgres-exporter  database metrics
 
 name: foodchainiq
 
@@ -77,6 +86,156 @@ services:
     ports:
       - "${APP_PORT:-8080}:80"
 
+  # ---------------------------------------------------------------- monitoring
+
+  prometheus:
+    image: prom/prometheus:v2.55.1
+    profiles: [monitoring]
+    restart: unless-stopped
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      - --storage.tsdb.retention.time=${PROMETHEUS_RETENTION:-30d}
+      - --storage.tsdb.retention.size=${PROMETHEUS_RETENTION_SIZE:-4GB}
+    volumes:
+      - ./monitoring/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus-data:/prometheus
+    expose:
+      - "9090"
+    mem_limit: 400m
+
+  node-exporter:
+    image: prom/node-exporter:v1.8.2
+    profiles: [monitoring]
+    restart: unless-stopped
+    pid: host
+    command:
+      - --path.procfs=/host/proc
+      - --path.sysfs=/host/sys
+      - --path.rootfs=/rootfs
+      - --collector.filesystem.mount-points-exclude=^/(dev|proc|sys|run|var/lib/docker/.+|var/lib/containers/.+|snap/.+)($$|/)
+    volumes:
+      - /proc:/host/proc:ro
+      - /sys:/host/sys:ro
+      - /:/rootfs:ro
+    expose:
+      - "9100"
+    mem_limit: 64m
+
+  cadvisor:
+    image: gcr.io/cadvisor/cadvisor:v0.54.1
+    profiles: [monitoring]
+    restart: unless-stopped
+    privileged: true
+    devices:
+      - /dev/kmsg
+    command:
+      - --docker_only=true
+      # Docker 29+ keeps images in containerd; cAdvisor reads containers through its socket
+      - --containerd=${CONTAINERD_SOCKET:-/run/containerd/containerd.sock}
+      - --housekeeping_interval=30s
+      - --store_container_labels=false
+      - --disable_metrics=percpu,sched,tcp,udp,disk,diskIO,hugetlb,referenced_memory,cpu_topology,resctrl,advtcp,process
+    volumes:
+      - /:/rootfs:ro
+      - /var/run:/var/run:ro
+      - /run/containerd:/run/containerd:ro
+      - /sys:/sys:ro
+      - /var/lib/docker/:/var/lib/docker:ro
+      - /dev/disk/:/dev/disk:ro
+    expose:
+      - "8080"
+    mem_limit: 200m
+
+  postgres-exporter:
+    image: prometheuscommunity/postgres-exporter:v0.16.0
+    profiles: [monitoring]
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATA_SOURCE_URI: db:5432/${POSTGRES_DB:-foodchainiq}?sslmode=disable
+      DATA_SOURCE_USER: ${POSTGRES_USER:-foodchainiq}
+      DATA_SOURCE_PASS: ${POSTGRES_PASSWORD:-foodchainiq}
+    command:
+      - --collector.postmaster
+      - --collector.stat_activity_autovacuum
+      - --collector.long_running_transactions
+    expose:
+      - "9187"
+    mem_limit: 64m
+
+  loki:
+    image: grafana/loki:3.3.2
+    profiles: [monitoring]
+    restart: unless-stopped
+    command: ["-config.file=/etc/loki/loki.yml", "-config.expand-env=true"]
+    environment:
+      LOKI_RETENTION: ${LOKI_RETENTION:-336h}
+    volumes:
+      - ./monitoring/loki/loki.yml:/etc/loki/loki.yml:ro
+      - loki-data:/loki
+    expose:
+      - "3100"
+    mem_limit: 400m
+
+  alloy:
+    image: grafana/alloy:v1.5.1
+    profiles: [monitoring]
+    restart: unless-stopped
+    depends_on:
+      - loki
+    command: ["run", "--server.http.listen-addr=0.0.0.0:12345", "--storage.path=/var/lib/alloy/data",
+              "/etc/alloy/config.alloy"]
+    environment:
+      COMPOSE_PROJECT: foodchainiq
+    volumes:
+      - ./monitoring/alloy/config.alloy:/etc/alloy/config.alloy:ro
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - /var/log/caddy:/var/log/caddy:ro
+      - alloy-data:/var/lib/alloy/data
+    mem_limit: 200m
+
+  grafana:
+    image: grafana/grafana:11.3.1
+    profiles: [monitoring]
+    restart: unless-stopped
+    depends_on:
+      - prometheus
+      - loki
+    environment:
+      GF_SECURITY_ADMIN_USER: ${GRAFANA_ADMIN_USER:-admin}
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:-change-me}
+      GF_SERVER_DOMAIN: ${GRAFANA_DOMAIN:-admin.foodchainiq.se}
+      GF_SERVER_ROOT_URL: ${GRAFANA_ROOT_URL:-https://admin.foodchainiq.se/}
+      GF_SECURITY_COOKIE_SECURE: ${GRAFANA_COOKIE_SECURE:-true}
+      GF_SECURITY_COOKIE_SAMESITE: strict
+      GF_SECURITY_DISABLE_GRAVATAR: "true"
+      GF_SECURITY_DISABLE_INITIAL_ADMIN_CREATION: "false"
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_USERS_DEFAULT_THEME: light
+      GF_AUTH_ANONYMOUS_ENABLED: "false"
+      GF_AUTH_BASIC_ENABLED: "false"
+      GF_AUTH_LOGIN_MAXIMUM_INACTIVE_LIFETIME_DURATION: 12h
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+      GF_ANALYTICS_CHECK_FOR_PLUGIN_UPDATES: "false"
+      GF_NEWS_NEWS_FEED_ENABLED: "false"
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /var/lib/grafana/dashboards/fciq-overview.json
+    volumes:
+      - ./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./monitoring/grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - grafana-data:/var/lib/grafana
+    ports:
+      # Only on the server itself; Caddy publishes it as https://admin.<domain>
+      - "${GRAFANA_PORT:-127.0.0.1:3000}:3000"
+    mem_limit: 300m
+
 volumes:
   db-data:
   storage:
+  prometheus-data:
+  loki-data:
+  alloy-data:
+  grafana-data:

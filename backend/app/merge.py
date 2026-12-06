@@ -1,10 +1,18 @@
-"""Merge a selection's datasets into the simulation network (API doc §9.1).
+"""Build the simulation network for a selection (API doc §9.1).
 
 Each dataset's metadata `simulation.role` says what it feeds; `simulation.mapping`
 maps network fields to dataset columns (a missing key means "column with the
-same name"). Records whose id matches a baseline node/edge replace it; others
-are added and snapped to the nearest compatible nodes so they carry flow.
-Roles the selection doesn't cover keep the synthetic baseline.
+same name"). A dataset with role "network" lists several files in
+`simulation.components`, each with its own role and mapping.
+
+Two modes:
+- merge (default): records whose id matches a baseline node/edge replace it;
+  others are added and snapped to the nearest compatible nodes so they carry
+  flow. Roles the selection doesn't cover keep the synthetic baseline.
+- standalone: when any selected dataset sets `simulation.baseline: "none"`,
+  the network starts EMPTY and is built only from the selected datasets. No
+  baseline data, no guessed links (only the datasets' own routes) and no
+  fuzzy name matching.
 """
 
 from __future__ import annotations
@@ -24,7 +32,8 @@ from .orm import Dataset
 
 INPUT_ROLES = ["production", "processing", "logistics", "energy", "population"]
 ROLE_ORDER = {"energy": 0, "production": 1, "processing": 2, "population": 3, "demand": 3,
-              "logistics": 4, "reference": 5}
+              "logistics": 4, "route_geometry": 5, "reference": 6}
+ROAD_CLASSES = ("motorway", "national", "regional", "county", "local")
 
 
 def _km(a: list[float], b: list[float]) -> float:
@@ -58,7 +67,8 @@ def _list(v: Any) -> list[str]:
 
 
 class _Builder:
-    def __init__(self, base: Network):
+    def __init__(self, base: Network, standalone: bool = False):
+        self.standalone = standalone
         self.meta = dict(base.meta)
         self.nodes: dict[str, Node] = {n.id: replace(n, depends_on=list(n.depends_on)) for n in base.nodes}
         self.edges: dict[str, Edge] = {e.id: replace(e) for e in base.edges}
@@ -74,6 +84,8 @@ class _Builder:
         return sorted(cands, key=lambda n: _km(coords, n.coords))[:k]
 
     def add_edge(self, src: Node, dst: Node, cap: float, ds_id: str) -> None:
+        if self.standalone:  # only routes the datasets define
+            return
         eid = f"{ds_id}:{src.id}->{dst.id}"
         if eid in self.edges or cap <= 0:
             return
@@ -101,6 +113,47 @@ def _records(ds: Dataset, version: int, mapping: dict) -> list[tuple[dict, list[
         geoms = table.geometries or [None] * len(table.rows)
         return [(r, ingest.representative_point(g)) for r, g in zip(table.rows, geoms)]
     return []
+
+
+def _geometries(ds: Dataset, version: int, mapping: dict) -> list[tuple[dict, dict | None]]:
+    """Rows with their full geometry (not reduced to a point)."""
+    vrow = ds.version_row(version)
+    if vrow is None:
+        return []
+    file_meta = {f["name"]: f for f in vrow.meta.get("files", [])}
+    files = [f for f in vrow.files if not mapping.get("file") or f.name == mapping["file"]]
+    for f in files:
+        table = ingest.read_table(Path(f.storage_path), f.format, file_meta.get(f.name))
+        if table is not None:
+            return list(zip(table.rows, table.geometries or [None] * len(table.rows)))
+    return []
+
+
+def _apply_paths(b: "_Builder", ds: Dataset, version: int, mapping: dict) -> dict:
+    """Attach real road paths to existing routes (role "route_geometry").
+
+    One LineString per stretch of road; `route_id` names the route, `road_class`
+    (motorway | national | regional | county | local) sets how it is drawn and
+    `seq` orders the stretches of a route. Paths never create routes.
+    """
+    found: dict[str, list[tuple[float, dict]]] = {}
+    skipped = 0
+    for i, (row, geom) in enumerate(_geometries(ds, version, mapping)):
+        rid = _get(row, mapping, "route_id")
+        coords = (geom or {}).get("coordinates") if (geom or {}).get("type") == "LineString" else None
+        if rid is None or str(rid) not in b.edges or not coords or len(coords) < 2:
+            skipped += 1
+            continue
+        cls = str(_get(row, mapping, "road_class") or "local").lower()
+        seq = _num(_get(row, mapping, "seq"))
+        found.setdefault(str(rid), []).append((seq if seq is not None else i, {
+            "road_class": cls if cls in ROAD_CLASSES else "local",
+            "road": str(_get(row, mapping, "road") or ""),
+            "coords": [[float(c[0]), float(c[1])] for c in coords],
+        }))
+    for rid, segs in found.items():
+        b.edges[rid].segments = [s for _, s in sorted(segs, key=lambda x: x[0])]
+    return {"routes": len(found), "records_skipped": skipped}
 
 
 def _get(row: dict, mapping: dict, key: str) -> Any:
@@ -143,6 +196,22 @@ def _apply(b: _Builder, ds: Dataset, version: int, role: str, mapping: dict) -> 
                 stats["records_skipped"] += 1
                 continue
             deps = [d for d in _list(_get(row, mapping, "depends_on")) if d in energy_ids]
+            typ = str(_get(row, mapping, "type") or "").lower() if "type" in mapping else ""
+            if any(w in typ for w in ("import", "external")):
+                # supply arriving from outside the region (port, other dairy, …)
+                existing = b.nodes.get(rid)
+                if existing and existing.type == "import":
+                    existing.supply_tpd = prod
+                    stats["nodes_replaced"] += 1
+                elif pt:
+                    b.nodes[rid] = Node(id=rid, type="import", name=name, coords=pt, supply_tpd=prod,
+                                        depends_on=deps)
+                    stats["nodes_added"] += 1
+                else:
+                    stats["records_skipped"] += 1
+                    continue
+                b.sources[rid] = ds.id
+                continue
             existing = b.nodes.get(rid)
             if existing and existing.type == "farm":
                 existing.production_tpd = prod
@@ -169,7 +238,8 @@ def _apply(b: _Builder, ds: Dataset, version: int, role: str, mapping: dict) -> 
                 continue
             stock = _num(_get(row, mapping, "stock_tonnes")) or 0.0
             typ = str(_get(row, mapping, "type") or "").lower()
-            ntype = "storage" if any(w in typ for w in ("storage", "warehouse", "cold", "dc")) else "processing"
+            storage_words = ("storage", "warehouse", "cold", "dc", "terminal", "cross-dock", "hub", "depot")
+            ntype = "storage" if any(w in typ for w in storage_words) else "processing"
             deps = [d for d in _list(_get(row, mapping, "depends_on")) if d in energy_ids]
             existing = b.nodes.get(rid)
             if existing and existing.type in {"processing", "storage"}:
@@ -181,7 +251,7 @@ def _apply(b: _Builder, ds: Dataset, version: int, role: str, mapping: dict) -> 
                 existing.depends_on = deps or existing.depends_on
                 stats["nodes_replaced"] += 1
             elif pt:
-                if not deps:
+                if not deps and not b.standalone:
                     deps = [n.id for n in b.nearest(pt, ("energy",), 1)]
                 node = Node(id=rid, type=ntype, name=name, coords=pt, capacity_tpd=cap,
                             stock_tonnes=stock, depends_on=deps)
@@ -206,7 +276,7 @@ def _apply(b: _Builder, ds: Dataset, version: int, role: str, mapping: dict) -> 
                 continue
             stock_days = _num(_get(row, mapping, "local_stock_days"))
             target = b.nodes.get(rid) if rid in b.nodes and b.nodes[rid].type == "demand" else None
-            if target is None:
+            if target is None and not b.standalone:  # match baseline towns by name
                 by_name = {_norm(n.name): n for n in b.of_type("demand")}
                 for key in (_get(row, mapping, "municipality"), _get(row, mapping, "name"), rid):
                     if key and _norm(key) in by_name:
@@ -260,14 +330,21 @@ def _apply(b: _Builder, ds: Dataset, version: int, role: str, mapping: dict) -> 
     return stats
 
 
-def build(db: Session, items: list[dict]) -> tuple[Network, dict]:
-    """Returns (merged network, context) for selection items [{id, version}]."""
-    base = load_network()
-    b = _Builder(base)
-    inputs: dict[str, dict] = {r: {"source": "baseline"} for r in INPUT_ROLES}
-    map_layers, warnings = [], []
-    used: list[dict] = []
+def _parts(vrow) -> list[tuple[str, dict]]:
+    """(role, mapping) for each part of a dataset version: its components, or itself."""
+    sim = vrow.meta.get("simulation") or {}
+    comps = sim.get("components")
+    if comps:
+        return [(c.get("role", "reference"), {**(c.get("mapping") or {}), "file": c["file"]}) for c in comps]
+    return [(sim.get("role", "reference"), sim.get("mapping") or {})]
 
+
+def _empty_network() -> Network:
+    return Network(meta={"kg_per_person_day": 1.2, "standalone": True}, nodes=[], edges=[])
+
+
+def build(db: Session, items: list[dict]) -> tuple[Network, dict]:
+    """Returns (network, context) for selection items [{id, version}]."""
     resolved = []
     for item in items:
         ds = db.get(Dataset, item["id"])
@@ -276,40 +353,80 @@ def build(db: Session, items: list[dict]) -> tuple[Network, dict]:
         vrow = ds.version_row(item["version"])
         if vrow is None:
             continue
-        sim = vrow.meta.get("simulation") or {}
-        role = sim.get("role", "reference")
-        resolved.append((ROLE_ORDER.get(role, 9), ds, item["version"], role, sim.get("mapping") or {}, vrow))
+        resolved.append((ds, item["version"], vrow))
 
-    for _, ds, version, role, mapping, vrow in sorted(resolved, key=lambda r: r[0]):
-        used.append({"id": ds.id, "version": version, "role": role})
+    standalone = any((v.meta.get("simulation") or {}).get("baseline") == "none" for _, _, v in resolved)
+    base = _empty_network() if standalone else load_network()
+    b = _Builder(base, standalone=standalone)
+    inputs: dict[str, dict] = {r: {"source": "none" if standalone else "baseline"} for r in INPUT_ROLES}
+    map_layers, warnings, scenarios = [], [], []
+    used: list[dict] = []
+    road_paths = 0
+
+    parts = []
+    for n, (ds, version, vrow) in enumerate(resolved):
+        sim = vrow.meta.get("simulation") or {}
+        # role feeds the dataset quality scores (app/scores.py): "reference" = map only
+        used.append({"id": ds.id, "version": version, "title": ds.title,
+                     "role": sim.get("role") or "reference"})
+        roles = [r for r, _ in _parts(vrow)]
         if (vrow.summary or {}).get("has_geometry"):
-            map_layers.append({"dataset_id": ds.id, "title": ds.title, "role": role,
+            map_layers.append({"dataset_id": ds.id, "title": ds.title,
+                               "role": sim.get("role", "reference") if len(roles) == 1 else "network",
                                "category": ds.category,
                                "geometry_url": f"/api/datasets/{ds.id}/geometry"})
+        for sc in sim.get("scenarios") or []:
+            scenarios.append({**sc, "dataset_id": ds.id})
+        for k, (role, mapping) in enumerate(_parts(vrow)):
+            parts.append((ROLE_ORDER.get(role, 9), n, k, ds, version, role, mapping))
+
+    for _, _, _, ds, version, role, mapping in sorted(parts, key=lambda p: p[:3]):
         if role == "reference":
             continue
+        if role == "route_geometry":
+            label = ds.title + (f" ({mapping['file']})" if mapping.get("file") else "")
+            try:
+                stats = _apply_paths(b, ds, version, mapping)
+            except Exception as exc:  # noqa: BLE001
+                warnings.append(f"{label}: road paths could not be read ({exc}).")
+                continue
+            road_paths += stats["routes"]
+            if stats["records_skipped"]:
+                warnings.append(f"{label}: {stats['records_skipped']} road stretch(es) skipped "
+                                f"(unknown route or not a line).")
+            continue
         key = "population" if role == "demand" else role
+        label = ds.title + (f" ({mapping['file']})" if mapping.get("file") else "")
         try:
             stats = _apply(b, ds, version, role, mapping)
         except Exception as exc:  # noqa: BLE001
-            warnings.append(f"{ds.title}: could not be read for simulation ({exc}).")
+            warnings.append(f"{label}: could not be read for simulation ({exc}).")
             continue
         if stats["records_skipped"]:
-            warnings.append(f"{ds.title}: {stats['records_skipped']} record(s) skipped "
+            warnings.append(f"{label}: {stats['records_skipped']} record(s) skipped "
                             f"(missing id/coordinates/values or unknown node references).")
         if inputs[key].get("source") == "dataset":
-            warnings.append(f"Several datasets provide '{key}'; all were applied in order.")
             prev = inputs[key]
+            if prev["dataset_id"] != ds.id and not prev.get("warned"):
+                warnings.append(f"Several datasets provide '{key}'; all were applied in order.")
+                prev["warned"] = True
             prev.setdefault("also", []).append({"dataset_id": ds.id, "version": version})
-            for k in ("nodes_added", "nodes_replaced", "edges_added", "edges_replaced"):
+            for k in ("nodes_added", "nodes_replaced", "edges_added", "edges_replaced", "records_skipped"):
                 prev[k] += stats[k]
         else:
             inputs[key] = stats
+    for v in inputs.values():
+        v.pop("warned", None)
 
     net = b.network()
+    if standalone and not net.of_type("demand"):
+        raise ApiError(422, "network_invalid",
+                       "The selected datasets replace the built-in network but define no demand "
+                       "(stores, towns or population) to supply.")
     try:
         _validate(net)
     except ValueError as exc:
         raise ApiError(422, "network_invalid",
                        f"The selected datasets produce an invalid network: {exc}") from exc
-    return net, {"inputs": inputs, "map_layers": map_layers, "warnings": warnings, "datasets": used}
+    return net, {"inputs": inputs, "map_layers": map_layers, "warnings": warnings, "datasets": used,
+                 "standalone": standalone, "scenarios": scenarios, "road_paths": road_paths}

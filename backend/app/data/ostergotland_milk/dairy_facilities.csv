@@ -1,0 +1,6 @@
+facility_id,name,type,municipality,lat,lon,capacity_tpd,stock_tonnes,depends_on
+arla-lkp-dairy,Arla Linköping dairy (synthetic capacities),dairy,Linköping,58.431,15.656,160,120,e-linkoping
+t-lkp,Linköping city terminal,distribution terminal,Linköping,58.4205,15.664,85,25,e-linkoping
+t-nkp,Norrköping cross-dock,distribution terminal,Norrköping,58.6085,16.15,65,20,e-norrkoping
+t-mot,Motala cross-dock,distribution terminal,Motala,58.546,15.07,30,10,e-motala
+t-mjo,Mjölby hub,distribution terminal,Mjölby,58.333,15.155,25,8,e-mjolby

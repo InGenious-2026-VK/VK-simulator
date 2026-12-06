@@ -4,31 +4,77 @@
   "title": "FoodChainIQ dataset metadata",
   "description": "Standard metadata file (metadata.json) uploaded with every FoodChainIQ dataset. See documentation/api/README.md §6.",
   "type": "object",
-  "required": ["schema_version", "title", "description", "category", "source", "license", "sensitivity", "files"],
+  "required": [
+    "schema_version",
+    "title",
+    "description",
+    "category",
+    "source",
+    "license",
+    "sensitivity",
+    "files"
+  ],
   "additionalProperties": false,
   "properties": {
-    "schema_version": { "const": "1.0" },
-    "title": { "type": "string", "minLength": 3, "maxLength": 200 },
-    "description": { "type": "string", "minLength": 10, "maxLength": 5000 },
+    "schema_version": {
+      "const": "1.0"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 3,
+      "maxLength": 200
+    },
+    "description": {
+      "type": "string",
+      "minLength": 10,
+      "maxLength": 5000
+    },
     "category": {
       "description": "Platform data layer the dataset belongs to.",
-      "enum": ["production", "processing", "logistics", "energy", "water", "population", "demand", "vulnerability", "other"]
+      "enum": [
+        "production",
+        "processing",
+        "logistics",
+        "energy",
+        "water",
+        "population",
+        "demand",
+        "vulnerability",
+        "other"
+      ]
     },
     "keywords": {
       "type": "array",
-      "items": { "type": "string", "minLength": 1, "maxLength": 50 },
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 50
+      },
       "maxItems": 30,
       "uniqueItems": true
     },
     "source": {
       "type": "object",
-      "required": ["organization"],
+      "required": [
+        "organization"
+      ],
       "additionalProperties": false,
       "properties": {
-        "organization": { "type": "string" },
-        "url": { "type": "string", "format": "uri" },
-        "collected_at": { "type": "string", "format": "date" },
-        "method": { "type": "string", "description": "How the data was collected or derived." }
+        "organization": {
+          "type": "string"
+        },
+        "url": {
+          "type": "string",
+          "format": "uri"
+        },
+        "collected_at": {
+          "type": "string",
+          "format": "date"
+        },
+        "method": {
+          "type": "string",
+          "description": "How the data was collected or derived."
+        }
       }
     },
     "license": {
@@ -37,40 +83,87 @@
     },
     "contact": {
       "type": "object",
-      "required": ["name"],
+      "required": [
+        "name"
+      ],
       "additionalProperties": false,
       "properties": {
-        "name": { "type": "string" },
-        "email": { "type": "string", "format": "email" }
+        "name": {
+          "type": "string"
+        },
+        "email": {
+          "type": "string",
+          "format": "email"
+        }
       }
     },
     "sensitivity": {
       "description": "Data classification. 'restricted' datasets can never be given public visibility.",
-      "enum": ["open", "internal", "restricted"]
+      "enum": [
+        "open",
+        "internal",
+        "restricted"
+      ]
     },
     "spatial": {
       "type": "object",
       "additionalProperties": false,
       "properties": {
-        "crs": { "type": "string", "pattern": "^EPSG:[0-9]+$", "default": "EPSG:4326" },
+        "crs": {
+          "type": "string",
+          "pattern": "^EPSG:[0-9]+$",
+          "default": "EPSG:4326"
+        },
         "bbox": {
           "type": "array",
           "description": "[min_lon, min_lat, max_lon, max_lat] in the dataset CRS.",
-          "items": { "type": "number" },
+          "items": {
+            "type": "number"
+          },
           "minItems": 4,
           "maxItems": 4
         },
-        "region": { "type": "string", "examples": ["Östergötland", "Linköping kommun"] },
-        "geometry_type": { "enum": ["point", "line", "polygon", "mixed", "none"] }
+        "region": {
+          "type": "string",
+          "examples": [
+            "Östergötland",
+            "Linköping kommun"
+          ]
+        },
+        "geometry_type": {
+          "enum": [
+            "point",
+            "line",
+            "polygon",
+            "mixed",
+            "none"
+          ]
+        }
       }
     },
     "temporal": {
       "type": "object",
       "additionalProperties": false,
       "properties": {
-        "start": { "type": "string", "format": "date" },
-        "end": { "type": "string", "format": "date" },
-        "resolution": { "enum": ["static", "hour", "day", "week", "month", "quarter", "year"] }
+        "start": {
+          "type": "string",
+          "format": "date"
+        },
+        "end": {
+          "type": "string",
+          "format": "date"
+        },
+        "resolution": {
+          "enum": [
+            "static",
+            "hour",
+            "day",
+            "week",
+            "month",
+            "quarter",
+            "year"
+          ]
+        }
       }
     },
     "files": {
@@ -78,58 +171,298 @@
       "description": "One entry per uploaded data file. Names must match the uploaded file names exactly.",
       "minItems": 1,
       "maxItems": 50,
-      "items": { "$ref": "#/$defs/file" }
+      "items": {
+        "$ref": "#/$defs/file"
+      }
     },
-    "simulation": { "$ref": "#/$defs/simulation" }
+    "simulation": {
+      "$ref": "#/$defs/simulation"
+    }
   },
   "$defs": {
     "file": {
       "type": "object",
-      "required": ["name", "format"],
+      "required": [
+        "name",
+        "format"
+      ],
       "additionalProperties": false,
       "properties": {
-        "name": { "type": "string", "minLength": 1, "maxLength": 255 },
-        "format": { "enum": ["csv", "xlsx", "geojson", "gpkg", "shapefile", "parquet", "json"] },
-        "description": { "type": "string" },
-        "encoding": { "type": "string", "default": "utf-8" },
-        "delimiter": { "type": "string", "maxLength": 1, "description": "CSV only." },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 255
+        },
+        "format": {
+          "enum": [
+            "csv",
+            "xlsx",
+            "geojson",
+            "gpkg",
+            "shapefile",
+            "parquet",
+            "json"
+          ]
+        },
+        "description": {
+          "type": "string"
+        },
+        "encoding": {
+          "type": "string",
+          "default": "utf-8"
+        },
+        "delimiter": {
+          "type": "string",
+          "maxLength": 1,
+          "description": "CSV only."
+        },
         "columns": {
           "type": "array",
-          "items": { "$ref": "#/$defs/column" }
+          "items": {
+            "$ref": "#/$defs/column"
+          }
         }
       }
     },
     "column": {
       "type": "object",
-      "required": ["name", "type"],
+      "required": [
+        "name",
+        "type"
+      ],
       "additionalProperties": false,
       "properties": {
-        "name": { "type": "string" },
-        "type": { "enum": ["string", "integer", "number", "boolean", "date", "datetime", "geometry"] },
-        "unit": { "type": "string", "examples": ["t/day", "tonnes", "people", "km", "MW"] },
-        "description": { "type": "string" },
+        "name": {
+          "type": "string"
+        },
+        "type": {
+          "enum": [
+            "string",
+            "integer",
+            "number",
+            "boolean",
+            "date",
+            "datetime",
+            "geometry"
+          ]
+        },
+        "unit": {
+          "type": "string",
+          "examples": [
+            "t/day",
+            "tonnes",
+            "people",
+            "km",
+            "MW"
+          ]
+        },
+        "description": {
+          "type": "string"
+        },
         "role": {
           "description": "Optional semantic hint for profiling and charts.",
-          "enum": ["id", "name", "category", "measure", "time", "latitude", "longitude", "geometry", "municipality_code"]
+          "enum": [
+            "id",
+            "name",
+            "category",
+            "measure",
+            "time",
+            "latitude",
+            "longitude",
+            "geometry",
+            "municipality_code"
+          ]
         }
       }
     },
     "simulation": {
       "type": "object",
-      "required": ["role"],
+      "required": [
+        "role"
+      ],
       "additionalProperties": false,
       "properties": {
         "role": {
-          "description": "How the simulator uses this dataset (README §9.1).",
-          "enum": ["production", "processing", "logistics", "energy", "population", "demand", "reference"]
+          "description": "How the simulator uses this dataset (README §9.1). 'network' = a multi-file package whose files are listed in 'components'. 'route_geometry' = real road paths (LineStrings with route_id, road_class, seq) drawn for existing routes.",
+          "enum": [
+            "production",
+            "processing",
+            "logistics",
+            "energy",
+            "population",
+            "demand",
+            "route_geometry",
+            "reference",
+            "network"
+          ]
         },
         "mapping": {
           "type": "object",
           "description": "Maps network fields (keys) to column names in the dataset (values). 'file' picks which file to read when there are several.",
           "properties": {
-            "file": { "type": "string" }
+            "file": {
+              "type": "string"
+            }
           },
-          "additionalProperties": { "type": "string" }
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "baseline": {
+          "description": "'merge' (default): the selection's data is merged into the platform's built-in network. 'none': the network is built only from the selected datasets — nothing else is used.",
+          "enum": [
+            "merge",
+            "none"
+          ],
+          "default": "merge"
+        },
+        "components": {
+          "type": "array",
+          "description": "For role 'network': one entry per file that feeds the simulator.",
+          "minItems": 1,
+          "maxItems": 50,
+          "items": {
+            "$ref": "#/$defs/component"
+          }
+        },
+        "scenarios": {
+          "type": "array",
+          "description": "What-if scenarios offered when this dataset is simulated (same shape as GET /presets).",
+          "maxItems": 50,
+          "items": {
+            "$ref": "#/$defs/scenario"
+          }
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "role": {
+                "const": "network"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "components"
+            ]
+          }
+        }
+      ]
+    },
+    "component": {
+      "type": "object",
+      "required": [
+        "role",
+        "file"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "role": {
+          "enum": [
+            "production",
+            "processing",
+            "logistics",
+            "energy",
+            "population",
+            "demand",
+            "route_geometry",
+            "reference"
+          ]
+        },
+        "file": {
+          "type": "string"
+        },
+        "mapping": {
+          "type": "object",
+          "description": "Network field -> column name, as in simulation.mapping.",
+          "additionalProperties": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "scenario": {
+      "type": "object",
+      "required": [
+        "id",
+        "name",
+        "scenario"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_.-]{1,64}$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 2000
+        },
+        "scenario": {
+          "type": "object",
+          "required": [
+            "disruptions"
+          ],
+          "properties": {
+            "name": {
+              "type": "string"
+            },
+            "duration_days": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 120
+            },
+            "disruptions": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "kind"
+                ],
+                "properties": {
+                  "kind": {
+                    "enum": [
+                      "edge_closure",
+                      "node_outage",
+                      "energy_outage",
+                      "production_shock",
+                      "fuel_shortage"
+                    ]
+                  },
+                  "edge_id": {
+                    "type": "string"
+                  },
+                  "node_id": {
+                    "type": "string"
+                  },
+                  "capacity_factor": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1
+                  },
+                  "backup_factor": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1
+                  },
+                  "factor": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          },
+          "additionalProperties": false
         }
       }
     }

@@ -31,7 +31,7 @@ from .models import (
 )
 from .network import Network, load_network
 
-SCALE = 10  # tpd -> integer units (networkx network_simplex needs integers)
+SCALE = 1000  # tpd -> integer kg/day (network_simplex needs integers; kg keeps small stores exact)
 UNMET_WEIGHT = 1_000_000  # cost of leaving demand unmet — dominates every route
 IMPORT_WEIGHT = 10  # mild preference for regional production over imports
 RAIL_FACTOR = 0.8  # rail is "cheaper" per km, so preferred where it exists

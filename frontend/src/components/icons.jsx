@@ -224,3 +224,25 @@ export const IconSpinner = (p) => (
     <path d="M21 12a9 9 0 1 1-6.2-8.6" />
   </svg>
 );
+export const IconSave = (p) => (
+  <svg {...S(p)}>
+    <path d="M5 3h11l3 3v13a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z" />
+    <path d="M7 3v5h8V3" />
+    <path d="M7 21v-7h10v7" />
+  </svg>
+);
+export const IconTrash = (p) => (
+  <svg {...S(p)}>
+    <path d="M3 6h18" />
+    <path d="M8 6V4h8v2" />
+    <path d="M6 6l1 14h10l1-14" />
+  </svg>
+);
+export const IconReport = (p) => (
+  <svg {...S(p)}>
+    <path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9l-6-6Z" />
+    <path d="M14 3v6h6" />
+    <path d="M8 13h8" />
+    <path d="M8 17h5" />
+  </svg>
+);

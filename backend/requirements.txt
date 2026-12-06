@@ -11,6 +11,11 @@ bcrypt>=4.2.1,<6
 jsonschema>=4.23,<5
 python-multipart>=0.0.20
 openpyxl>=3.1.5,<4
+# PDF reports: charts and layout
+matplotlib>=3.9,<4
+reportlab>=4.2,<5
+# Monitoring: /metrics for Prometheus
+prometheus-client>=0.21,<1
 email-validator>=2.2,<3
 pytest>=8.3,<10
 httpx>=0.28,<1

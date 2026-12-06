@@ -6,7 +6,7 @@ from typing import Literal, Optional
 
 from fastapi import APIRouter, Depends, Query, Response
 from pydantic import BaseModel, EmailStr, Field
-from sqlalchemy import func, or_, select, update
+from sqlalchemy import delete, func, or_, select, update
 from sqlalchemy.orm import Session
 
 from ..access import audit
@@ -21,6 +21,7 @@ from ..orm import (
     GroupMember,
     RefreshToken,
     RemovalRequest,
+    SavedScenario,
     Selection,
     SimulationRun,
     User,
@@ -245,6 +246,7 @@ def delete_user(user_id: str, transfer_to: Optional[str] = None,
     db.execute(update(RemovalRequest).where(RemovalRequest.decided_by_id == u.id)
                .values(decided_by_id=None))
     db.execute(update(SimulationRun).where(SimulationRun.user_id == u.id).values(user_id=None))
+    db.execute(delete(SavedScenario).where(SavedScenario.user_id == u.id))
     db.execute(update(AuditEvent).where(AuditEvent.actor_id == u.id).values(actor_id=None))
     db.execute(update(User).where(User.reviewed_by_id == u.id).values(reviewed_by_id=None))
     for sel in db.scalars(select(Selection).where(Selection.created_by_id == u.id)):

@@ -550,7 +550,46 @@ baseline. With the optional `?selection_id=` (sign-in required) it returns the n
 with `meta.sources` listing which dataset each node or edge came from.
 
 ### `GET /presets` · no auth
-Named example scenarios.
+Named example scenarios. With `?selection_id=` (sign-in required): the
+scenarios shipped in the selected datasets' metadata (`simulation.scenarios`)
+whose nodes and routes exist in that network, followed by the built-in presets
+that fit it. Built-in presets are left out when the network is standalone (see §9.1).
+
+### `GET /simulations/{run_id}/report`
+The run as a PDF report (`application/pdf`, downloaded as
+`foodchainiq-report-<scenario>-<date>.pdf`), for the run's owner or an admin.
+A cover page with the FoodChainIQ logo, generated date, user, data and headline
+figures, then header and footer (logo, report and scenario name, generated
+time, run id, page x of y) on every page, and these sections: executive
+summary with key findings; the scenario's disruptions; the data basis (each
+dataset's description, details and files, the simulated network, where each
+input came from, and the dataset charts from the Visualization window); a
+network map on the real roads; results (impact map, day-by-day charts and
+table, most affected places, closed and congested routes); comparisons with
+the same network undisrupted and with the user's other runs on the same data;
+method and assumptions. The data is rebuilt from the run's pinned dataset
+versions; datasets the user can no longer see are left out and named.
+
+### Saved scenarios: `GET` · `POST /scenarios`, `PUT` · `DELETE /scenarios/{id}`
+A signed-in user's own named scenarios, stored with the account so they are
+there at the next sign-in. They are private to the user.
+
+```json
+{ "name": "E4 closed + diesel shortage",
+  "description": "Winter week",
+  "selection_id": "sel_3hq9",
+  "scenario": { "duration_days": 10,
+                "disruptions": [{ "kind": "edge_closure", "edge_id": "r-tlkp-tnkp-e4" },
+                                { "kind": "fuel_shortage", "factor": 0.6 }] } }
+```
+
+`POST` returns `201` with `{ id: "scn_…", name, description, scenario, datasets,
+saved: true, created_at, updated_at }`; `datasets` records which datasets were
+selected. `PUT` replaces name, description and scenario. Names are unique per
+user, ignoring case (`409 scenario_name_taken`). A scenario that disrupts a
+route or node missing from the network (the baseline, or the network of
+`selection_id`) is refused with `422 scenario_invalid`. `GET
+/scenarios?selection_id=` lists only the scenarios that fit that network.
 
 ### `GET /simulation/context?selection_id={id}`
 Shows the Simulation window how a selection maps onto the model, before any
@@ -640,6 +679,7 @@ fields:
 | `logistics` | edges | `id`, `source`, `target`, `capacity_tpd` | `distance_km`, `mode` |
 | `energy` | `substation` nodes | `id`, `geometry` | `serves` (list of node IDs → `depends_on`) |
 | `population` / `demand` | `town` nodes | `id` or `municipality_code`, `population` | `demand_tpd`, `local_stock_days` |
+| `route_geometry` | real road path of existing edges (drawing only) | `route_id`, LineString geometry | `road_class`, `road`, `seq` |
 | `reference` | map layer only | — | — |
 
 Example mapping, from `examples/metadata.example.json`:
@@ -655,6 +695,56 @@ Example mapping, from `examples/metadata.example.json`:
 Records whose `id` matches a baseline node or edge **replace** it. Others are
 **added** and snapped to the nearest town or corridor node. Roles the
 selection does not cover use the synthetic baseline.
+
+`production` records whose mapped `type` contains `import` or `external`
+become `import` nodes: supply from outside the region.
+
+#### Multi-file datasets and standalone networks
+
+A dataset can feed several roles from different files with role `network`
+and a `components` list. With `baseline: "none"` the network is built **only**
+from the selected datasets: no baseline nodes or routes, no guessed links
+(only the datasets' own `logistics` routes connect nodes) and no matching by
+name. `GET /simulation/context` then returns `"standalone": true`, and roles
+the datasets don't provide show `{"source": "none"}`. A standalone selection
+must define demand, or the context returns `422 network_invalid`.
+
+```json
+"simulation": {
+  "role": "network",
+  "baseline": "none",
+  "components": [
+    { "role": "production", "file": "dairy_farms.csv",
+      "mapping": { "id": "farm_id", "production_tpd": "milk_tpd", "depends_on": "depends_on" } },
+    { "role": "demand", "file": "retail_stores.csv",
+      "mapping": { "id": "store_id", "demand_tpd": "fresh_dairy_tpd", "population": "population_served" } },
+    { "role": "logistics", "file": "transport_routes.csv",
+      "mapping": { "id": "route_id", "capacity_tpd": "capacity_tpd" } }
+  ],
+  "scenarios": [
+    { "id": "dairy-shutdown", "name": "Dairy shut down", "description": "…",
+      "scenario": { "duration_days": 7,
+                    "disruptions": [{ "kind": "node_outage", "node_id": "arla-lkp-dairy" }] } }
+  ]
+}
+```
+
+#### Road paths (`route_geometry`)
+
+A GeoJSON file of LineStrings, one per stretch of road, gives routes their real
+road path. `route_id` names the edge (it must exist, from a `logistics` file),
+`seq` orders the stretches of a route, and `road_class` is one of `motorway`,
+`national`, `regional`, `county` or `local` (anything else counts as `local`).
+`GET /network` then returns each such edge with `segments: [{ road_class,
+road, coords }]`; the Simulation window draws the route along those roads, with
+a width per class, and moves shipments along them during playback. Paths only
+change the drawing; the model still uses the edge's `capacity_tpd` and
+`distance_km`. `GET /simulation/context` reports `road_paths`, the number of
+routes that got one.
+
+A complete example is the Östergötland milk supply chain package in
+`backend/app/data/ostergotland_milk/` (see its README). It is seeded with the demo
+data, or loaded with `python -m app.load_package`.
 
 ---
 
@@ -724,9 +814,11 @@ Audit actions: `login`, `dataset.upload`, `dataset.update`,
 | GET | `/health` | — |
 | GET | `/network` | 4 Simulation |
 | GET | `/presets` | 4 Simulation |
+| GET · POST · PUT · DELETE | `/scenarios` · `/scenarios/{id}` | 4 Simulation |
 | GET | `/simulation/context` | 4 Simulation |
 | POST | `/simulate` | 4 Simulation |
 | GET | `/simulations` · `/simulations/{run_id}` | 4 Simulation |
+| GET | `/simulations/{run_id}/report` | 4 Simulation (PDF) |
 | PUT | `/simulations/{run_id}/feedback` | 4 Simulation |
 | * | `/admin/...` | Admin |
 

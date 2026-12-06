@@ -93,14 +93,16 @@ def test_visibility_rules(client, planner, producer, admin):
     assert client.get(f"/api/datasets/{private['id']}", headers=admin).status_code == 200
     # producer sees its own group dataset and the public ones
     public = client.get("/api/datasets?scope=public", headers=producer).json()
-    assert public["total"] == 2 and all(d["visibility"] == "public" for d in public["items"])
+    # two demo datasets + the Östergötland milk package
+    assert public["total"] == 3 and all(d["visibility"] == "public" for d in public["items"])
 
 
 def test_list_filters_search_and_paging(client, planner):
     r = client.get("/api/datasets?q=corridor", headers=planner).json()
     assert [d["category"] for d in r["items"]] == ["logistics"]
     r = client.get("/api/datasets?format=geojson&category=production", headers=planner).json()
-    assert r["total"] == 1
+    # one demo dataset, plus the milk package (its road paths are GeoJSON)
+    assert r["total"] == 2 and sum("milk" in d["title"] for d in r["items"]) == 1
     r = client.get("/api/datasets?page_size=2&sort=title", headers=planner).json()
     assert len(r["items"]) == 2 and r["total"] >= 5
     assert r["items"][0]["title"] <= r["items"][1]["title"]
@@ -236,7 +238,7 @@ def _selection(client, headers, ids):
 
 def test_selection_summary_and_simulation(client, planner):
     items = client.get("/api/datasets?status=ready&page_size=100", headers=planner).json()["items"]
-    seeded = [d["id"] for d in items if "synthetic" in d["title"]]
+    seeded = [d["id"] for d in items if "synthetic" in d["title"] and "milk" not in d["title"]]
     assert len(seeded) == 5
     sel = _selection(client, planner, seeded)
     assert len(sel["datasets"]) == 5 and sel["unavailable"] == []

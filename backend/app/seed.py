@@ -16,10 +16,12 @@ from datetime import datetime, timedelta, timezone
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
+from pathlib import Path
+
 from .config import settings
 from .datasets import apply_meta, ingest_version, storage_root, version_dir
 from .network import load_network
-from .orm import Dataset, DatasetFile, DatasetVersion, Group, GroupMember, User, new_id
+from .orm import Dataset, DatasetFile, DatasetVersion, Group, GroupMember, User, new_id, now
 from .security import hash_password
 
 DEMO_USERS = [
@@ -240,6 +242,75 @@ def _create_dataset(db: Session, owner: User, visibility: str, group: Group | No
     return ds
 
 
+PACKAGES_DIR = Path(__file__).parent / "data"
+MILK_PACKAGE = PACKAGES_DIR / "ostergotland_milk"
+
+
+def load_package(db: Session, folder: Path, owner: User, visibility: str = "public") -> Dataset | None:
+    """Add a dataset package (metadata.json + its files) owned by `owner`.
+
+    Idempotent. When a dataset with the same title exists and its latest
+    version already holds exactly this metadata and these files, nothing
+    changes. When the package has changed (e.g. road paths were added), the
+    package is added as a new version of that dataset, so existing servers pick
+    it up on their next start. Returns the dataset when it was created or
+    updated, None when it was already up to date.
+    """
+    from .metadata import validate_metadata
+
+    meta = json.loads((folder / "metadata.json").read_text(encoding="utf-8"))
+    errors = validate_metadata(meta)
+    if errors:
+        raise ValueError(f"{folder}/metadata.json is invalid: {errors}")
+    files = {f["name"]: (folder / f["name"]).read_text(encoding="utf-8") for f in meta["files"]}
+    existing = db.scalar(select(Dataset).where(Dataset.title == meta["title"], Dataset.removed_at.is_(None)))
+    if existing is not None:
+        if _same_content(existing, meta, files):
+            return None
+        version = _add_version(db, existing, meta, files)
+        db.commit()
+        ingest_version(existing.id, version)
+        return existing
+    ds = _create_dataset(db, owner, visibility, None, meta, files)
+    db.commit()
+    ingest_version(ds.id, 1)
+    return ds
+
+
+def _same_content(ds: Dataset, meta: dict, files: dict[str, str]) -> bool:
+    vrow = ds.version_row()
+    if vrow is None or vrow.meta != meta or {f.name for f in vrow.files} != set(files):
+        return False
+    for f in vrow.files:
+        path = Path(f.storage_path)
+        if not path.exists() or path.read_text(encoding="utf-8") != files[f.name]:
+            return False
+    return True
+
+
+def _add_version(db: Session, ds: Dataset, meta: dict, files: dict[str, str]) -> int:
+    version = ds.version + 1
+    vdir = version_dir(ds.id, version)
+    vdir.mkdir(parents=True, exist_ok=True)
+    vrow = DatasetVersion(dataset_id=ds.id, version=version, meta=meta)
+    fmt = {f["name"]: f["format"] for f in meta["files"]}
+    total = 0
+    for name, text in files.items():
+        path = vdir / name
+        path.write_text(text, encoding="utf-8")
+        total += path.stat().st_size
+        vrow.files.append(DatasetFile(name=name, format=fmt[name], size_bytes=path.stat().st_size,
+                                      storage_path=str(path)))
+    ds.versions.append(vrow)
+    apply_meta(ds, meta)
+    ds.version = version
+    ds.size_bytes = total
+    ds.status = "processing"
+    ds.status_reason = None
+    ds.updated_at = now()
+    return version
+
+
 def seed(db: Session) -> None:
     admin = _user(db, settings.admin_email, "Platform Admin", settings.admin_password, role="admin")
     if not settings.seed_demo:
@@ -264,7 +335,10 @@ def seed(db: Session) -> None:
             db.add(GroupMember(group_id=g.id, user_id=u.id, role=role))
     db.commit()
 
-    if db.scalar(select(func.count()).select_from(Dataset)):
+    # The milk supply chain package is added even to databases seeded earlier.
+    load_package(db, MILK_PACKAGE, admin)
+
+    if db.scalar(select(func.count()).select_from(Dataset).where(Dataset.title != _milk_title())):
         return
     created = []
     for spec in _demo_datasets():
@@ -282,3 +356,7 @@ def purge_removed(db: Session, retention_days: int = 30) -> None:
     for ds in db.scalars(select(Dataset).where(Dataset.removed_at.is_not(None),
                                                Dataset.removed_at < cutoff)):
         shutil.rmtree(storage_root() / ds.id, ignore_errors=True)
+
+
+def _milk_title() -> str:
+    return json.loads((MILK_PACKAGE / "metadata.json").read_text(encoding="utf-8"))["title"]

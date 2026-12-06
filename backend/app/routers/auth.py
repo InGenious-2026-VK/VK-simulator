@@ -16,6 +16,7 @@ from ..config import settings
 from ..datasets import serialize_user
 from ..db import get_db
 from ..errors import ApiError
+from ..observability import log_login
 from ..orm import Dataset, LoginAttempt, User
 from ..security import (
     REFRESH_COOKIE,
@@ -56,7 +57,7 @@ def _token_response(db: Session, response: Response, user: User) -> dict:
 
 
 @router.post("/auth/login")
-def login(body: LoginBody, response: Response, db: Session = Depends(get_db)) -> dict:
+def login(body: LoginBody, request: Request, response: Response, db: Session = Depends(get_db)) -> dict:
     email = body.email.strip().lower()
     since = datetime.now(timezone.utc) - timedelta(seconds=settings.login_window_s)
     failures = db.scalar(
@@ -65,6 +66,7 @@ def login(body: LoginBody, response: Response, db: Session = Depends(get_db)) ->
         )
     )
     if failures >= settings.login_max_failures:
+        log_login(request, email, "rate_limited")
         raise ApiError(429, "rate_limited", "Too many failed sign-in attempts. Try again later.",
                        headers={"Retry-After": str(settings.login_window_s)})
 
@@ -73,19 +75,24 @@ def login(body: LoginBody, response: Response, db: Session = Depends(get_db)) ->
     db.add(LoginAttempt(email=email, success=ok))
     if not ok:
         db.commit()
+        log_login(request, email, "failed")
         raise ApiError(401, "invalid_credentials", "Wrong email or password.")
     # Only reached with the right password, so this reveals nothing to a guesser.
     if user.status == "pending":
         db.commit()
+        log_login(request, email, "pending", user.id)
         raise ApiError(403, "pending_approval",
                        "Your registration is waiting for an administrator to approve it.")
     if user.status != "active":
         db.commit()
+        log_login(request, email, "rejected", user.id)
         raise ApiError(403, "registration_rejected",
                        "Your registration was not approved. Contact an administrator.")
     audit(db, user, "login")
     out = _token_response(db, response, user)
     db.commit()
+    request.state.user = user
+    log_login(request, email, "success", user.id)
     return out
 
 

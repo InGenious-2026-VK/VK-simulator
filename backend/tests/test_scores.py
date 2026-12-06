@@ -129,3 +129,15 @@ def test_feedback_rules(client, planner, producer):
     base = client.post("/api/simulate", headers=planner, json=SCENARIO).json()["run_id"]
     r = _rate(client, planner, base, "up")
     assert r.status_code == 422 and r.json()["error"]["code"] == "nothing_to_rate"
+
+
+def test_network_package_gets_usage_and_feedback(client, producer):
+    """A multi-file dataset (role "network") shapes the result, so it earns feedback."""
+    items = client.get("/api/datasets?q=milk&page_size=100", headers=producer).json()["items"]
+    ds = next(d for d in items if d["title"] == "Östergötland milk supply chain (synthetic)")["id"]
+    before = _scores(client, producer, ds)
+    run = _run(client, producer, [ds])
+    assert _rate(client, producer, run, "up").status_code == 200
+    after = _scores(client, producer, ds)
+    assert after["usage"] == before["usage"] + 1
+    assert after["feedback"] == before["feedback"] + 2

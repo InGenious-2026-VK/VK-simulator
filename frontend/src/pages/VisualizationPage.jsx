@@ -247,7 +247,11 @@ export default function VisualizationPage() {
               <div className="side-panels">
                 <div className="panel">
                   <h2>Simulation readiness</h2>
-                  <p className="muted small">What the selection feeds into the simulator; the rest uses the synthetic baseline.</p>
+                  <p className="muted small">
+                    {summary.simulation_standalone
+                      ? 'The simulator uses only the selected datasets; the built-in baseline is not used.'
+                      : 'What the selection feeds into the simulator; the rest uses the synthetic baseline.'}
+                  </p>
                   <ul className="readiness">
                     {Object.entries(summary.simulation_readiness).map(([role, src]) => {
                       const ds = src.startsWith('dataset:') && summary.datasets.find((d) => d.id === src.slice(8));
@@ -256,7 +260,9 @@ export default function VisualizationPage() {
                           <span className="tick-mark">{ds ? '✓' : '○'}</span>
                           <span>
                             <strong>{INPUT_LABELS[role] ?? role}</strong>
-                            <span className="muted small">{ds ? ds.title : 'built-in baseline'}</span>
+                            <span className="muted small">
+                              {ds ? ds.title : src === 'none' ? 'not provided' : 'built-in baseline'}
+                            </span>
                           </span>
                         </li>
                       );

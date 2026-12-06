@@ -29,6 +29,18 @@ export function Button({ variant = 'ghost', size, icon = false, className = '', 
 
 /** A styled display-select: a chip that shows label + value, with a real
  *  <select> layered on top for keyboard/native picking. */
+/** [[group | null, options]] in first-seen order; options may carry a `group`. */
+function groupOptions(options) {
+  const groups = [];
+  for (const o of options) {
+    const g = o.group ?? null;
+    const last = groups[groups.length - 1];
+    if (last && last[0] === g) last[1].push(o);
+    else groups.push([g, [o]]);
+  }
+  return groups;
+}
+
 export function Select({ label, value, options, onChange, style, className = '' }) {
   return (
     <div className={`select ${className}`} style={style}>
@@ -41,11 +53,23 @@ export function Select({ label, value, options, onChange, style, className = '' 
         onChange={(e) => onChange?.(e.target.value)}
         aria-label={label || 'Select'}
       >
-        {options.map((o) => (
-          <option key={o.value} value={o.value}>
-            {o.label}
-          </option>
-        ))}
+        {groupOptions(options).map(([group, opts]) =>
+          group ? (
+            <optgroup key={group} label={group}>
+              {opts.map((o) => (
+                <option key={o.value} value={o.value}>
+                  {o.label}
+                </option>
+              ))}
+            </optgroup>
+          ) : (
+            opts.map((o) => (
+              <option key={o.value} value={o.value}>
+                {o.label}
+              </option>
+            ))
+          )
+        )}
       </select>
     </div>
   );

@@ -256,6 +256,24 @@ class DatasetRunUsage(Base):
     created_at: Mapped[datetime] = _ts()
 
 
+class SavedScenario(Base):
+    """A what-if scenario a user named and saved, to load and run again later."""
+
+    __tablename__ = "saved_scenarios"
+    __table_args__ = (UniqueConstraint("user_id", "name", name="uq_saved_scenario_name"),)
+
+    id: Mapped[str] = _id("scn")
+    user_id: Mapped[str] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    name: Mapped[str] = mapped_column(String(200))
+    description: Mapped[str] = mapped_column(Text, default="")
+    # {"duration_days": 14, "disruptions": [...]}, as in a run request
+    scenario: Mapped[dict] = mapped_column(JSON)
+    # Datasets selected when it was saved: [{"id", "title"}] (empty = built-in network)
+    datasets: Mapped[list] = mapped_column(JSON, default=list)
+    created_at: Mapped[datetime] = _ts()
+    updated_at: Mapped[datetime] = _ts()
+
+
 class AuditEvent(Base):
     __tablename__ = "audit_log"
 

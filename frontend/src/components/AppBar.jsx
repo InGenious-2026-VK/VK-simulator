@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Badge, Button, Select } from './ui.jsx';
-import { IconDownload, IconPlus, IconPlay } from './icons.jsx';
+import { IconDownload, IconPlus, IconPlay, IconReport, IconSave, IconTrash } from './icons.jsx';
 import { Brand, UserMenu } from './SiteHeader.jsx';
 
 const ROLE_LABELS = {
@@ -33,17 +33,25 @@ function DatasetsChip({ selectionId, context }) {
   }
   const inputs = Object.entries(context?.inputs ?? {});
   const fromData = inputs.filter(([, v]) => v.source === 'dataset').length;
+  const standalone = !!context?.standalone;
   return (
     <div className="chip-wrap" ref={ref}>
       <button type="button" className="select run-meta" onClick={() => setOpen((o) => !o)}>
         <span className="lbl">Datasets</span>
         <span>
-          {context?.map_layers?.length ?? 0} layers · {fromData}/{inputs.length} inputs
+          {standalone
+            ? `Dataset network only · ${fromData}/${inputs.length} inputs`
+            : `${context?.map_layers?.length ?? 0} layers · ${fromData}/${inputs.length} inputs`}
         </span>
       </button>
       {open && (
         <div className="menu datasets-menu">
           <strong>Simulation inputs</strong>
+          {standalone && (
+            <p className="muted small">
+              The network is built only from the selected datasets. The built-in baseline is not used.
+            </p>
+          )}
           <ul>
             {inputs.map(([role, v]) => (
               <li key={role}>
@@ -52,8 +60,12 @@ function DatasetsChip({ selectionId, context }) {
                   {ROLE_LABELS[role] ?? role}
                   <span className="muted small">
                     {v.source === 'dataset'
-                      ? `${v.title} · ${v.nodes_replaced + v.edges_replaced} replaced, ${v.nodes_added + v.edges_added} added`
-                      : 'synthetic baseline'}
+                      ? standalone
+                        ? `${v.title} · ${v.nodes_added} nodes, ${v.edges_added} routes`
+                        : `${v.title} · ${v.nodes_replaced + v.edges_replaced} replaced, ${v.nodes_added + v.edges_added} added`
+                      : v.source === 'none'
+                        ? 'not provided'
+                        : 'synthetic baseline'}
                   </span>
                 </span>
               </li>
@@ -81,7 +93,14 @@ export default function AppBar({
   scenarioName,
   scenarioValue,
   presets,
+  saved = [],
+  dirty = false,
   onPickScenario,
+  onSave,
+  canSave = false,
+  onDelete = null,
+  onReport = null,
+  reportBusy = false,
   runBadge,
   running,
   onNewScenario,
@@ -93,7 +112,13 @@ export default function AppBar({
 }) {
   const scenarioOptions = [
     { value: '', label: 'Custom scenario' },
-    ...presets.map((p) => ({ value: p.id, label: p.name })),
+    ...saved.map((p) => ({
+      value: p.id,
+      label: p.id === scenarioValue && dirty ? `${p.name} (unsaved changes)` : p.name,
+      group: 'My scenarios',
+    })),
+    ...presets.map((p) => ({ value: p.id, label: p.name, group: 'Example scenarios' })),
+    ...(saved.length ? [{ value: '__manage__', label: 'Manage my scenarios…', group: ' ' }] : []),
   ];
 
   return (
@@ -104,7 +129,7 @@ export default function AppBar({
       </Link>
       <div className="divider-v" />
 
-      <div className="select run-meta" style={{ maxWidth: 280 }}>
+      <div className="select run-meta study-area" style={{ maxWidth: 280 }}>
         <span className="lbl">Study area</span>
         <span>Östergötland · food system</span>
       </div>
@@ -118,15 +143,40 @@ export default function AppBar({
         onChange={onPickScenario}
       />
 
-      <Badge variant="outline" className="mono run-meta">
+      <Button
+        size="sm"
+        variant="outline"
+        onClick={onSave}
+        disabled={!canSave}
+        title={onDelete ? 'Save changes to this scenario' : 'Save these settings as a named scenario'}
+      >
+        <IconSave size={14} />
+        {onDelete && canSave ? 'Save changes' : 'Save'}
+      </Button>
+      {onDelete && (
+        <Button size="sm" onClick={onDelete} title="Delete this saved scenario" aria-label="Delete scenario">
+          <IconTrash size={14} />
+        </Button>
+      )}
+
+      <Badge variant="outline" className="mono run-meta run-badge">
         {runBadge}
       </Badge>
 
       <div className="spacer" />
 
-      <Button size="sm" className="hide-sm" onClick={onExport}>
+      <Button
+        size="sm"
+        variant="outline"
+        onClick={onReport}
+        disabled={!onReport || reportBusy}
+        title={onReport ? 'Download a full PDF report of this run' : 'Run a simulation first'}
+      >
+        <IconReport size={14} />
+        {reportBusy ? 'Preparing…' : 'PDF report'}
+      </Button>
+      <Button size="sm" className="hide-sm" onClick={onExport} title="Export scenario and results (JSON)" aria-label="Export JSON">
         <IconDownload size={14} />
-        Export
       </Button>
       <Button variant="outline" size="sm" onClick={onNewScenario}>
         <IconPlus size={14} />

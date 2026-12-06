@@ -128,6 +128,9 @@ Notes:
   the backend logs a warning on every start.
 - Back up the `db-data` and `storage` volumes together. The database refers to
   the uploaded files.
+- Monitoring: set `COMPOSE_PROFILES=monitoring` in `.env` to also run Grafana,
+  Prometheus, Loki and exporters (app logs, user access, server, database).
+  See [documentation/monitoring.md](documentation/monitoring.md).
 
 ## Run locally for development
 

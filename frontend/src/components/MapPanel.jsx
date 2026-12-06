@@ -53,8 +53,16 @@ function Legend() {
           className="lg-row"
           style={{ marginTop: 6, paddingTop: 6, borderTop: '1px solid var(--border)' }}
         >
-          <i className="lg-line" style={{ borderColor: 'var(--c3)' }} />
-          Commodity flow
+          <i className="lg-swatch" style={{ background: '#1e3a8a', width: 8, height: 8 }} />
+          Raw milk / produce on the move
+        </div>
+        <div className="lg-row">
+          <i className="lg-swatch" style={{ background: '#059669', width: 8, height: 8 }} />
+          Products on the move
+        </div>
+        <div className="lg-row">
+          <i className="lg-swatch" style={{ background: '#dc2626', width: 8, height: 8 }} />
+          Route at full capacity
         </div>
         <div className="lg-row">
           <i

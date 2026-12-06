@@ -210,10 +210,40 @@ export function getGeometryUrl(url) {
 
 /** Network: the synthetic baseline, or merged with a selection. */
 export const getNetwork = (selectionId) => request(`/network${qs({ selection_id: selectionId })}`);
-export const getPresets = () => request('/presets');
+/** Example scenarios; with a selection, the datasets' own scenarios. */
+export const getPresets = (selectionId) => request(`/presets${qs({ selection_id: selectionId })}`);
 export const getSimulationContext = (selectionId) =>
   request(`/simulation/context${qs({ selection_id: selectionId })}`);
 export const listRuns = () => request('/simulations?page_size=10');
+export const getRun = (runId) => request(`/simulations/${runId}`);
+
+/** Download the PDF report of a stored run. */
+export async function downloadReport(runId, scenarioName = 'scenario') {
+  const blob = await request(`/simulations/${runId}/report`);
+  const slug =
+    scenarioName
+      .normalize('NFKD')
+      .replace(/[^\w\s-]/g, '')
+      .trim()
+      .toLowerCase()
+      .replace(/[\s_-]+/g, '-')
+      .slice(0, 50) || 'scenario';
+  const date = new Date().toISOString().slice(0, 10).replace(/-/g, '');
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `foodchainiq-report-${slug}-${date}.pdf`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+/** The signed-in user's own named scenarios that fit the selection's network. */
+export const listSavedScenarios = (selectionId) =>
+  request(`/scenarios${qs({ selection_id: selectionId })}`);
+/** @param {{ name: string, description?: string, scenario: object, selection_id?: string }} body */
+export const createSavedScenario = (body) => request('/scenarios', { method: 'POST', body });
+export const updateSavedScenario = (id, body) => request(`/scenarios/${id}`, { method: 'PUT', body });
+export const deleteSavedScenario = (id) => request(`/scenarios/${id}`, { method: 'DELETE' });
 
 /**
  * Rate a stored run. The rating counts toward the feedback score of every
