@@ -14,10 +14,19 @@ export const EMPTY_SCENARIO = {
   dirty: false, // a saved scenario edited since it was loaded or saved
   closedEdges: [],
   offlineNodes: [],
+  // Remaining capacity of a closed route / offline site (or backup power of a
+  // substation), when a scenario keeps some; absent = fully out (0).
+  remaining: {},
   production: 1, // remaining fraction of harvest
   fuel: 1, // remaining fraction of road haulage capacity
   durationDays: 14,
 };
+
+function without(obj, id) {
+  if (!obj || !(id in obj)) return obj ?? {};
+  const { [id]: _, ...rest } = obj;
+  return rest;
+}
 
 function toggle(list, id) {
   return list.includes(id) ? list.filter((x) => x !== id) : [...list, id];
@@ -36,14 +45,15 @@ function edited(s, fields) {
 /** Turn UI scenario state into the backend's Scenario payload. */
 export function toPayload(scenario, nodeTypeById, name, selectionId) {
   const disruptions = [];
+  const left = (id) => scenario.remaining?.[id] ?? 0;
   for (const edgeId of scenario.closedEdges) {
-    disruptions.push({ kind: 'edge_closure', edge_id: edgeId });
+    disruptions.push({ kind: 'edge_closure', edge_id: edgeId, capacity_factor: left(edgeId) });
   }
   for (const nodeId of scenario.offlineNodes) {
     if (nodeTypeById.get(nodeId) === 'energy') {
-      disruptions.push({ kind: 'energy_outage', node_id: nodeId, backup_factor: 0 });
+      disruptions.push({ kind: 'energy_outage', node_id: nodeId, backup_factor: left(nodeId) });
     } else {
-      disruptions.push({ kind: 'node_outage', node_id: nodeId, capacity_factor: 0 });
+      disruptions.push({ kind: 'node_outage', node_id: nodeId, capacity_factor: left(nodeId) });
     }
   }
   if (scenario.production < 1) {
@@ -59,12 +69,17 @@ export function toPayload(scenario, nodeTypeById, name, selectionId) {
 
 /** Parse a preset's disruption list back into UI scenario state. */
 export function fromPreset(preset) {
-  const s = { ...EMPTY_SCENARIO, presetId: preset.id, closedEdges: [], offlineNodes: [] };
+  const s = { ...EMPTY_SCENARIO, presetId: preset.id, closedEdges: [], offlineNodes: [], remaining: {} };
   s.durationDays = preset.scenario.duration_days ?? 14;
   for (const d of preset.scenario.disruptions ?? []) {
-    if (d.kind === 'edge_closure') s.closedEdges = [...s.closedEdges, d.edge_id];
-    else if (d.kind === 'energy_outage' || d.kind === 'node_outage')
+    if (d.kind === 'edge_closure') {
+      s.closedEdges = [...s.closedEdges, d.edge_id];
+      if (d.capacity_factor > 0) s.remaining[d.edge_id] = d.capacity_factor;
+    } else if (d.kind === 'energy_outage' || d.kind === 'node_outage') {
       s.offlineNodes = [...s.offlineNodes, d.node_id];
+      const f = d.kind === 'energy_outage' ? d.backup_factor : d.capacity_factor;
+      if (f > 0) s.remaining[d.node_id] = f;
+    }
     else if (d.kind === 'production_shock') s.production = d.factor;
     else if (d.kind === 'fuel_shortage') s.fuel = d.factor;
   }
@@ -115,8 +130,10 @@ export function useSimulation(selectionId = null) {
 
   const actions = useMemo(
     () => ({
-      toggleEdgeClosure: (id) => setScenario((s) => edited(s, { closedEdges: toggle(s.closedEdges, id) })),
-      toggleNodeOutage: (id) => setScenario((s) => edited(s, { offlineNodes: toggle(s.offlineNodes, id) })),
+      toggleEdgeClosure: (id) =>
+        setScenario((s) => edited(s, { closedEdges: toggle(s.closedEdges, id), remaining: without(s.remaining, id) })),
+      toggleNodeOutage: (id) =>
+        setScenario((s) => edited(s, { offlineNodes: toggle(s.offlineNodes, id), remaining: without(s.remaining, id) })),
       setProduction: (v) => patch({ production: v }),
       setFuel: (v) => patch({ fuel: v }),
       setDuration: (v) => patch({ durationDays: v }),
