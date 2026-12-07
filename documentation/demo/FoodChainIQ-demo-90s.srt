@@ -1,0 +1,51 @@
+1
+00:00:00,250 --> 00:00:03,685
+FoodChainIQ. See the shock before it reaches the shelf.
+
+2
+00:00:04,617 --> 00:00:08,542
+Sign in securely. Every account is approved by an administrator.
+
+3
+00:00:09,850 --> 00:00:15,375
+The Data Lake holds every dataset for the region. Search, filter, and select what you need.
+
+4
+00:00:16,617 --> 00:00:26,238
+Visualization shows records, coverage of all thirteen municipalities, quality checks and simulation readiness. Every file is profiled automatically.
+
+5
+00:00:27,717 --> 00:00:35,205
+In the simulation, the supply network is built from the dataset: farms, a dairy, terminals and stores, on real roads.
+
+6
+00:00:36,350 --> 00:00:41,107
+Pick a scenario and run it. Here, the region's only dairy shuts down for a week.
+
+7
+00:00:42,117 --> 00:00:47,215
+See the impact on every town: demand met, people without food, and the buffers left.
+
+8
+00:00:48,517 --> 00:00:54,447
+Play it back hour by hour. Shipments move along the roads, and towns turn red as their stocks run out.
+
+9
+00:00:56,117 --> 00:01:03,093
+Or create your own scenario. Close the E4 between Linköping and Norrköping, and ration diesel for a winter week.
+
+10
+00:01:05,517 --> 00:01:09,933
+Save it to your account and run. Your scenarios are there every time you sign in.
+
+11
+00:01:11,450 --> 00:01:16,229
+Compare the results side by side with the dairy shutdown, to see which shock hurts most.
+
+12
+00:01:17,850 --> 00:01:22,906
+Then export the raw results, or a complete PDF report, ready for decision makers.
+
+13
+00:01:24,883 --> 00:01:29,363
+FoodChainIQ. Know who runs out, where and when, before the crisis does.
