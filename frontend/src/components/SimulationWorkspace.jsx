@@ -13,6 +13,14 @@ import { usePlayback } from '../scenario/usePlayback.js';
 import { frameAt } from '../scenario/playback.js';
 import { LAYER_PLUGINS, initialVisibility } from '../layers/registry.js';
 import { LIVE_MODEL } from '../data/workspaceMock.js';
+import { useMedia } from '../lib/useMedia.js';
+import { IconChart, IconLayers, IconBasemap } from './icons.jsx';
+
+const MOBILE_VIEWS = [
+  ['layers', 'Layers', IconLayers],
+  ['map', 'Map', IconBasemap],
+  ['results', 'Results', IconChart],
+];
 
 const DEFAULT_ORDER = [...LAYER_PLUGINS].reverse().map((p) => p.id);
 const ORDER_KEY = 'ostergotland.layerOrder';
@@ -90,12 +98,20 @@ export default function SimulationWorkspace({ selectionId = null, context = null
   const [compareOpen, setCompareOpen] = useState(false);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [manageOpen, setManageOpen] = useState(false);
+  const isMobile = useMedia();
+  const [mobileView, setMobileView] = useState('map');
+  const [unseenResult, setUnseenResult] = useState(false);
   const [reportBusy, setReportBusy] = useState(false);
 
   // Open the timeline when a run completes, so it can be played back.
   useEffect(() => {
     if (sim.result) setCollapsed((c) => ({ ...c, bottom: false }));
+    // phones: flag the Results tab until it is opened
+    if (sim.result) setUnseenResult(true);
   }, [sim.result]);
+  useEffect(() => {
+    if (mobileView === 'results') setUnseenResult(false);
+  }, [mobileView, sim.result]);
 
   // Persist layer order (of the built-in layers; dataset layers are per selection).
   useEffect(() => {
@@ -249,10 +265,13 @@ export default function SimulationWorkspace({ selectionId = null, context = null
     sim.allScenarios.find((p) => p.id === sim.scenario.presetId)?.name ??
     (sim.disruptionCount ? 'Custom scenario' : 'Baseline 2026');
 
+  // Phones show one view at a time (Layers | Map | Results), switched by a
+  // tab bar at the bottom; the side panels' collapse buttons go back to the map.
   const workClass = [
     'work',
-    collapsed.left && 'left-collapsed',
-    collapsed.right && 'right-collapsed',
+    !isMobile && collapsed.left && 'left-collapsed',
+    !isMobile && collapsed.right && 'right-collapsed',
+    isMobile && `m-${mobileView}`,
   ]
     .filter(Boolean)
     .join(' ');
@@ -312,7 +331,7 @@ export default function SimulationWorkspace({ selectionId = null, context = null
           basemap={basemap}
           onBasemap={setBasemap}
           collapsed={collapsed.left}
-          onCollapse={() => setPanel('left')}
+          onCollapse={() => (isMobile ? setMobileView('map') : setPanel('left'))}
         />
 
         <section className="center">
@@ -374,7 +393,7 @@ export default function SimulationWorkspace({ selectionId = null, context = null
           onRun={doRun}
           onCompare={() => setCompareOpen(true)}
           onExitCompare={() => setCompareOpen(false)}
-          onCollapse={() => setPanel('right')}
+          onCollapse={() => (isMobile ? setMobileView('map') : setPanel('right'))}
           onExport={onExport}
           onReport={sim.result?.run_id ? onReport : null}
         />
@@ -387,6 +406,24 @@ export default function SimulationWorkspace({ selectionId = null, context = null
         playback={playback}
         frame={frame}
       />
+
+      <nav className="mobile-tabs" aria-label="Workspace views">
+        {MOBILE_VIEWS.map(([id, label, Icon]) => (
+          <button
+            key={id}
+            type="button"
+            className={mobileView === id ? 'on' : ''}
+            aria-current={mobileView === id ? 'page' : undefined}
+            onClick={() => setMobileView(id)}
+          >
+            <span className="mt-icon">
+              <Icon size={19} />
+              {id === 'results' && unseenResult && <i className="mt-dot" aria-label="New results" />}
+            </span>
+            {label}
+          </button>
+        ))}
+      </nav>
 
       <ScenarioDialog
         open={dialogOpen}

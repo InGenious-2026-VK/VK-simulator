@@ -110,6 +110,27 @@ export default function AppBar({
   selectionId,
   context,
 }) {
+  // Phones: the secondary actions live in a "⋯" menu (.appbar-actions).
+  // On desktop that container is display: contents, so nothing changes there.
+  const [moreOpen, setMoreOpen] = useState(false);
+  const barRef = useRef(null);
+  useEffect(() => {
+    if (!moreOpen) return undefined;
+    const close = (e) => !barRef.current?.contains(e.target) && setMoreOpen(false);
+    const onKey = (e) => e.key === 'Escape' && setMoreOpen(false);
+    window.addEventListener('pointerdown', close);
+    window.addEventListener('keydown', onKey);
+    return () => {
+      window.removeEventListener('pointerdown', close);
+      window.removeEventListener('keydown', onKey);
+    };
+  }, [moreOpen]);
+  // close the menu after any action in it
+  const inMenu = (fn) => (...args) => {
+    setMoreOpen(false);
+    return fn?.(...args);
+  };
+
   const scenarioOptions = [
     { value: '', label: 'Custom scenario' },
     ...saved.map((p) => ({
@@ -122,7 +143,7 @@ export default function AppBar({
   ];
 
   return (
-    <header className="appbar">
+    <header className={`appbar${moreOpen ? ' more-open' : ''}`} ref={barRef}>
       <Brand />
       <Link to="/datalake" className="appbar-link hide-sm">
         Data Lake
@@ -134,7 +155,9 @@ export default function AppBar({
         <span>Östergötland · food system</span>
       </div>
 
-      <DatasetsChip selectionId={selectionId} context={context} />
+      <div className="desk-only-contents">
+        <DatasetsChip selectionId={selectionId} context={context} />
+      </div>
 
       <Select
         label="Scenario"
@@ -143,10 +166,17 @@ export default function AppBar({
         onChange={onPickScenario}
       />
 
+      <div className="appbar-actions" id="appbar-more" role="group" aria-label="More actions">
+      <div className="mobile-only appbar-more-head">
+        <DatasetsChip selectionId={selectionId} context={context} />
+        <Link to="/datalake" className="btn btn-ghost btn-sm" onClick={() => setMoreOpen(false)}>
+          Data Lake
+        </Link>
+      </div>
       <Button
         size="sm"
         variant="outline"
-        onClick={onSave}
+        onClick={inMenu(onSave)}
         disabled={!canSave}
         title={onDelete ? 'Save changes to this scenario' : 'Save these settings as a named scenario'}
       >
@@ -154,8 +184,9 @@ export default function AppBar({
         {onDelete && canSave ? 'Save changes' : 'Save'}
       </Button>
       {onDelete && (
-        <Button size="sm" onClick={onDelete} title="Delete this saved scenario" aria-label="Delete scenario">
+        <Button size="sm" onClick={inMenu(onDelete)} title="Delete this saved scenario" aria-label="Delete scenario">
           <IconTrash size={14} />
+          <span className="mobile-only">Delete scenario</span>
         </Button>
       )}
 
@@ -168,24 +199,42 @@ export default function AppBar({
       <Button
         size="sm"
         variant="outline"
-        onClick={onReport}
+        onClick={inMenu(onReport)}
         disabled={!onReport || reportBusy}
         title={onReport ? 'Download a full PDF report of this run' : 'Run a simulation first'}
       >
         <IconReport size={14} />
         {reportBusy ? 'Preparing…' : 'PDF report'}
       </Button>
-      <Button size="sm" className="hide-sm" onClick={onExport} title="Export scenario and results (JSON)" aria-label="Export JSON">
+      <Button size="sm" className="hide-sm" onClick={inMenu(onExport)} title="Export scenario and results (JSON)" aria-label="Export JSON">
         <IconDownload size={14} />
+        <span className="mobile-only">Export results (JSON)</span>
       </Button>
-      <Button variant="outline" size="sm" onClick={onNewScenario}>
+      <Button variant="outline" size="sm" onClick={inMenu(onNewScenario)}>
         <IconPlus size={14} />
         New scenario
       </Button>
-      <Button variant="primary" size="sm" onClick={onRun} disabled={!canRun || running}>
+      </div>
+      <Button variant="primary" size="sm" onClick={onRun} disabled={!canRun || running} title="Run simulation" aria-label={running ? "Running" : "Run simulation"}>
         <IconPlay size={13} />
-        {running ? 'Running…' : 'Run simulation'}
+        <span className="lbl-full">{running ? 'Running…' : 'Run simulation'}</span>
+        <span className="lbl-short">{running ? '…' : 'Run'}</span>
       </Button>
+      <button
+        type="button"
+        className="btn btn-ghost btn-icon mobile-only appbar-more-btn"
+        aria-label="More actions"
+        aria-haspopup="true"
+        aria-expanded={moreOpen}
+        aria-controls="appbar-more"
+        onClick={() => setMoreOpen((o) => !o)}
+      >
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <circle cx="5" cy="12" r="2" />
+          <circle cx="12" cy="12" r="2" />
+          <circle cx="19" cy="12" r="2" />
+        </svg>
+      </button>
 
       <div className="divider-v" />
       <UserMenu />
