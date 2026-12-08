@@ -600,7 +600,7 @@ function Running() {
 }
 
 /* ---------------- idle ---------------- */
-function Idle({ onRun, network, error }) {
+function Idle({ onRun, network, error, onReportRun = null }) {
   return (
     <>
       <div className="empty">
@@ -638,7 +638,7 @@ function Idle({ onRun, network, error }) {
           <Kpi k="Demand points" v={network ? network.nodes.filter((n) => n.type === 'demand').length : '—'} />
         </div>
       </div>
-      <RecentRuns />
+      <RecentRuns onReportRun={onReportRun} />
     </>
   );
 }
@@ -652,7 +652,7 @@ function ago(iso) {
 }
 
 /** The signed-in user's stored runs (GET /api/simulations). */
-function RecentRuns() {
+function RecentRuns({ onReportRun = null }) {
   const [runs, setRuns] = useState(null);
   useEffect(() => {
     listRuns()
@@ -687,7 +687,11 @@ function RecentRuns() {
                     className="btn btn-ghost btn-sm"
                     title="Download the PDF report of this run"
                     aria-label={`PDF report of ${r.scenario?.name || 'this run'}`}
-                    onClick={() => downloadReport(r.run_id, r.scenario?.name || 'scenario').catch(() => {})}
+                    onClick={() =>
+                      onReportRun
+                        ? onReportRun(r.run_id, r.scenario?.name)
+                        : downloadReport(r.run_id, r.scenario?.name || 'scenario').catch(() => {})
+                    }
                   >
                     PDF
                   </button>
@@ -713,6 +717,7 @@ export default function ResultsPanel({
   onCollapse,
   onExport,
   onReport = null,
+  onReportRun = null,
 }) {
   return (
     <aside className="panel panel-right">
@@ -757,7 +762,7 @@ export default function ResultsPanel({
           {mode === 'compare' && <Compare onExit={onExitCompare} result={result} />}
           {mode === 'running' && <Running />}
           {mode === 'results' && result && <Results result={result} frame={frame} />}
-          {mode === 'idle' && <Idle onRun={onRun} network={network} error={error} />}
+          {mode === 'idle' && <Idle onRun={onRun} network={network} error={error} onReportRun={onReportRun} />}
         </div>
       </div>
     </aside>

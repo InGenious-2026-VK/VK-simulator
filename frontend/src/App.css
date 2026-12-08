@@ -2006,3 +2006,109 @@ table.rank td.num {
     width: calc(100% - 16px);
   }
 }
+
+/* ---------- download status (PDF report): always in front of everything ---------- */
+.dl-status {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  transform: translateX(-50%);
+  z-index: 2147483000;
+  max-width: calc(100vw - 32px);
+  pointer-events: none;
+}
+.dl-card {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px 10px 14px;
+  border-radius: var(--r-md, 10px);
+  background: var(--foreground);
+  color: var(--background);
+  font-size: 13px;
+  box-shadow: var(--shadow-lg);
+}
+.dl-icon {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  font-size: 12px;
+  font-weight: 700;
+  background: #16a34a;
+  color: #fff;
+  flex: none;
+}
+.dl-error .dl-icon {
+  background: #dc2626;
+}
+.dl-status .dl-close {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  margin-left: 4px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  opacity: 0.75;
+  cursor: pointer;
+}
+.dl-status .dl-close:hover {
+  opacity: 1;
+  background: rgb(255 255 255 / 0.12);
+}
+.toast {
+  z-index: 2147482000;
+}
+
+@media (max-width: 760px) {
+  /* phones: the report takes a few seconds; a centred card above everything,
+     clear of the timeline and of the browser's own download bar */
+  .dl-status.dl-busy {
+    inset: 0;
+    left: 0;
+    bottom: 0;
+    transform: none;
+    max-width: none;
+    display: grid;
+    place-items: center;
+    padding: 24px;
+    background: rgb(9 9 11 / 0.35);
+    pointer-events: auto;
+  }
+  .dl-status.dl-busy .dl-card {
+    flex-direction: column;
+    gap: 12px;
+    padding: 22px 26px;
+    min-width: 220px;
+    text-align: center;
+    font-size: 14.5px;
+    background: var(--background);
+    color: var(--foreground);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+  }
+  .dl-status.dl-busy .dl-card svg {
+    width: 26px;
+    height: 26px;
+    color: var(--primary);
+  }
+  .dl-status.dl-done,
+  .dl-status.dl-error {
+    top: calc(env(safe-area-inset-top) + 10px);
+    bottom: auto;
+    width: calc(100vw - 20px);
+  }
+  .dl-status.dl-done .dl-card,
+  .dl-status.dl-error .dl-card {
+    padding: 12px 12px 12px 14px;
+    font-size: 14px;
+  }
+  .dl-text {
+    flex: 1;
+  }
+}

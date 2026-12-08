@@ -7,6 +7,7 @@ import ResultsPanel from './ResultsPanel.jsx';
 import TimelineBar from './TimelineBar.jsx';
 import ScenarioDialog from './ScenarioDialog.jsx';
 import ManageScenariosDialog from './ManageScenariosDialog.jsx';
+import DownloadStatus from './DownloadStatus.jsx';
 import { downloadReport } from '../api/client.js';
 import { useSimulation } from '../scenario/useSimulation.js';
 import { usePlayback } from '../scenario/usePlayback.js';
@@ -236,19 +237,27 @@ export default function SimulationWorkspace({ selectionId = null, context = null
       setNotice(`Could not save: ${e.message}`);
     }
   };
-  const onReport = async () => {
-    if (!sim.result?.run_id) return;
+  // PDF reports: one status, shown in front of everything (DownloadStatus).
+  const [download, setDownload] = useState(null);
+  useEffect(() => {
+    if (!download || download.state === 'busy') return undefined;
+    const t = setTimeout(() => setDownload(null), download.state === 'error' ? 8000 : 3500);
+    return () => clearTimeout(t);
+  }, [download]);
+  const reportFor = async (runId, name) => {
+    if (!runId || reportBusy) return;
     setReportBusy(true);
-    setNotice('Preparing the PDF report…');
+    setDownload({ state: 'busy', text: 'Preparing the PDF report…' });
     try {
-      await downloadReport(sim.result.run_id, sim.result.scenario_name);
-      setNotice('Report downloaded');
+      await downloadReport(runId, name || 'scenario');
+      setDownload({ state: 'done', text: 'Report downloaded' });
     } catch (e) {
-      setNotice(`Could not create the report: ${e.message}`);
+      setDownload({ state: 'error', text: `Could not create the report: ${e.message}` });
     } finally {
       setReportBusy(false);
     }
   };
+  const onReport = () => reportFor(sim.result?.run_id, sim.result?.scenario_name);
   const onDeleteSaved = async () => {
     if (!activeSaved) return;
     if (!window.confirm(`Delete the scenario “${activeSaved.name}”? This cannot be undone.`)) return;
@@ -396,6 +405,7 @@ export default function SimulationWorkspace({ selectionId = null, context = null
           onCollapse={() => (isMobile ? setMobileView('map') : setPanel('right'))}
           onExport={onExport}
           onReport={sim.result?.run_id ? onReport : null}
+          onReportRun={reportFor}
         />
       </div>
 
@@ -454,6 +464,8 @@ export default function SimulationWorkspace({ selectionId = null, context = null
           setNotice(`Deleted “${name}”`);
         }}
       />
+
+      <DownloadStatus status={download} onClose={() => setDownload(null)} />
 
       {notice && (
         <div className="toast" role="status">
