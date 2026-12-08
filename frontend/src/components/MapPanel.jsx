@@ -3,6 +3,7 @@ import MapView from './MapView.jsx';
 import { Badge } from './ui.jsx';
 import { Sparkline, synthSeries } from './charts.jsx';
 import { formatClock } from '../scenario/playback.js';
+import { isMobileNow } from '../lib/useMedia.js';
 import {
   IconHand,
   IconMarquee,
@@ -25,7 +26,8 @@ const NODE_KIND = {
 };
 
 function Legend() {
-  const [mini, setMini] = useState(false);
+  // folded on phones, where it would cover much of the map
+  const [mini, setMini] = useState(isMobileNow);
   return (
     <div className={`map-ui map-legend${mini ? ' mini' : ''}`}>
       <h4 onClick={() => setMini((m) => !m)}>
