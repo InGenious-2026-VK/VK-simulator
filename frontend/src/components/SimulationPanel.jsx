@@ -167,21 +167,6 @@ export default function SimulationPanel({
             {lastRunMeta}
           </span>
         )}
-        {status === 'ready' && (
-          <Button variant="outline" size="sm" onClick={onRun} disabled={!canRun}>
-            Re-run
-          </Button>
-        )}
-        {running ? (
-          <Button variant="outline" size="sm" onClick={onCancel}>
-            Cancel
-          </Button>
-        ) : (
-          <Button variant="primary" size="sm" onClick={onRun} disabled={!canRun}>
-            <IconPlay size={13} />
-            Execute model
-          </Button>
-        )}
       </div>
 
       <div className="sim-body">
@@ -240,6 +225,28 @@ export default function SimulationPanel({
               <Switch checked={montecarlo} onChange={onMontecarlo} />
             </div>
           </div>
+        </div>
+
+        {/* Inside the body, so they show only while the section is expanded. */}
+        <div className="sim-actions">
+          {!canRun && !running && (
+            <span className="sim-actions-hint">Set a shock above, or click roads and sites on the map.</span>
+          )}
+          {status === 'ready' && !running && (
+            <Button variant="outline" size="sm" onClick={onRun} disabled={!canRun}>
+              Re-run
+            </Button>
+          )}
+          {running ? (
+            <Button variant="outline" size="sm" onClick={onCancel}>
+              Cancel
+            </Button>
+          ) : (
+            <Button variant="primary" size="sm" onClick={onRun} disabled={!canRun}>
+              <IconPlay size={13} />
+              Execute model
+            </Button>
+          )}
         </div>
       </div>
     </div>
