@@ -384,6 +384,25 @@ a:hover {
 .simpanel.collapsed .sim-body {
   display: none;
 }
+/* Re-run / Execute model: bottom of the expanded section, pinned while it scrolls */
+.sim-actions {
+  position: sticky;
+  bottom: -12px;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  margin: 14px -12px -12px;
+  padding: 10px 12px;
+  border-top: 1px solid var(--border);
+  background: var(--background);
+}
+.sim-actions-hint {
+  margin-right: auto;
+  font-size: 11.5px;
+  color: var(--muted-foreground);
+}
 /* the static "Study area" label gives way first when the top bar runs out of room */
 @media (max-width: 1600px) {
   .appbar .study-area,
