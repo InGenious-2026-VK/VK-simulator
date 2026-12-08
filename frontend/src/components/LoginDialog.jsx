@@ -114,12 +114,12 @@ export default function LoginDialog() {
 
   const head = (
     <>
+      <Button icon className="login-close" aria-label="Close" title="Close" onClick={() => setLoginOpen(false)}>
+        <IconX size={16} />
+      </Button>
       <Logo className="login-logo" />
       <div className="modal-head">
         <h2 id="login-title">{title}</h2>
-        <Button icon aria-label="Close" onClick={() => setLoginOpen(false)}>
-          <IconX size={15} />
-        </Button>
       </div>
     </>
   );
@@ -215,7 +215,7 @@ export default function LoginDialog() {
             </p>
           )}
           {SHOW_DEMO && (
-            <p className="muted small">
+            <p className="small login-demo">
               Demo accounts: <code>planner@foodchainiq.local</code> / <code>planner1234</code> ·{' '}
               <code>producer@foodchainiq.local</code> / <code>producer1234</code> · admin{' '}
               <code>admin@foodchainiq.local</code> / <code>admin1234</code>

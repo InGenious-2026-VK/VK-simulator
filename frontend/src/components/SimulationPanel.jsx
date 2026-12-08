@@ -145,7 +145,13 @@ export default function SimulationPanel({
   return (
     <div className={`simpanel${collapsed ? ' collapsed' : ''}`}>
       <div className="sim-strip">
-        <button className="btn btn-ghost btn-icon" onClick={onCollapse} title="Collapse">
+        <button
+          className="btn btn-ghost btn-icon"
+          onClick={onCollapse}
+          title={collapsed ? 'Expand' : 'Collapse'}
+          aria-label={collapsed ? 'Expand the simulation section' : 'Collapse the simulation section'}
+          aria-expanded={!collapsed}
+        >
           {collapsed ? <IconChevronsDown size={14} /> : <IconChevronsUp size={14} />}
         </button>
         <h3>Simulation</h3>
@@ -173,7 +179,7 @@ export default function SimulationPanel({
         ) : (
           <Button variant="primary" size="sm" onClick={onRun} disabled={!canRun}>
             <IconPlay size={13} />
-            Run
+            Execute model
           </Button>
         )}
       </div>

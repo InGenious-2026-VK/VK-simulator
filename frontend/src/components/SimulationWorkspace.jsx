@@ -84,7 +84,8 @@ export default function SimulationWorkspace({ selectionId = null, context = null
   const [networkOpacity, setNetworkOpacity] = useState(90);
   const [impactOpacity, setImpactOpacity] = useState(70);
 
-  const [collapsed, setCollapsed] = useState({ left: false, right: false, top: false, bottom: true });
+  // The Simulation section (top) starts collapsed so the map has the room.
+  const [collapsed, setCollapsed] = useState({ left: false, right: false, top: true, bottom: true });
   const [focus, setFocus] = useState(false);
   const [compareOpen, setCompareOpen] = useState(false);
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -160,7 +161,7 @@ export default function SimulationWorkspace({ selectionId = null, context = null
   const toggleFocus = () => {
     setFocus((f) => {
       const next = !f;
-      setCollapsed({ left: next, right: next, top: next, bottom: true });
+      setCollapsed({ left: next, right: next, top: true, bottom: true });
       return next;
     });
   };
