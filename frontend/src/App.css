@@ -30,7 +30,10 @@ a:hover {
   padding: 0 12px 0 16px;
   border-bottom: 1px solid var(--border);
   background: var(--background);
-  z-index: 60;
+  /* above the map widgets (500–600) and the phone panels (800), so the bar's
+     menus (⋯, Datasets, user) open in front of them; below dialogs (900) */
+  position: relative;
+  z-index: 850;
   overflow: hidden;
 }
 .appbar > * {
